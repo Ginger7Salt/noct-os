@@ -104,6 +104,7 @@ export interface SyncableState {
   character?: Character
   mailbox?: unknown
   appliedActions?: unknown
+  reader?: unknown
 }
 
 export type AppId =

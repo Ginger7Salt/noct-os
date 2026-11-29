@@ -148,7 +148,7 @@ export const ACTION_REGISTRY: Record<ActionKind, ActionHandler> = {
   photo: { available: false, apply: () => 'pending' },
 }
 
-const APPLIED_KEY = 'phone.appliedActions.v1'
+export const APPLIED_KEY = 'phone.appliedActions.v1'
 const APPLIED_CAP = 500
 
 /**

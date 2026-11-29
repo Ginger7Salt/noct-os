@@ -13,6 +13,7 @@ export const SYNC_SECTIONS = [
   'character',
   'mailbox',
   'appliedActions',
+  'reader',
 ] as const
 
 export type SyncSection = (typeof SYNC_SECTIONS)[number]
@@ -28,6 +29,7 @@ export interface SyncDoc {
   character?: unknown
   mailbox?: unknown
   appliedActions?: unknown
+  reader?: unknown
 }
 
 const FILE = resolve(process.cwd(), 'data', 'sync.json')
@@ -48,6 +50,7 @@ function load(): SyncDoc {
           character: raw.character,
           mailbox: raw.mailbox,
           appliedActions: raw.appliedActions,
+          reader: raw.reader,
         }
       }
     }
@@ -160,6 +163,18 @@ export function mergeSyncDoc(patch: Record<string, unknown>): SyncDoc {
   }
   next.updatedAt = Date.now()
   next.rev += 1
+  persist()
+  return next
+}
+
+/** 整包覆盖（导入备份用）：只认白名单里的块，其余一律丢掉 */
+export function replaceSyncDoc(patch: Record<string, unknown>): SyncDoc {
+  const prev = getState()
+  const next: SyncDoc = { updatedAt: Date.now(), rev: prev.rev + 1 }
+  for (const key of SYNC_SECTIONS) {
+    if (patch[key] !== undefined) next[key] = patch[key]
+  }
+  state = next
   persist()
   return next
 }

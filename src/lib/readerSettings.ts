@@ -151,7 +151,7 @@ export interface ReaderSettings {
   showNotes: boolean
 }
 
-const READER_KEY = 'phone.reader.v1'
+export const READER_KEY = 'phone.reader.v1'
 
 export const DEFAULT_READER_SETTINGS: ReaderSettings = {
   themeId: AUTO_THEME_ID,

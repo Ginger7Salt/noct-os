@@ -40,7 +40,7 @@ export interface LocalMailbox {
 
 export const EMPTY_LOCAL_MAILBOX: LocalMailbox = { drafts: [], sent: [], trash: [] }
 
-const LOCAL_MAILBOX_KEY = 'phone.mailbox-ui.v1'
+export const LOCAL_MAILBOX_KEY = 'phone.mailbox-ui.v1'
 
 /** 本地信箱变化（已读、删除、还原等）后广播，让首页不必等下一次轮询 */
 export const MAIL_CHANGED_EVENT = 'noct-os:mail-changed'

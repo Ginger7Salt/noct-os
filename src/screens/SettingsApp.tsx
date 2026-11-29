@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Character, Settings } from '../lib/types'
 import { clearAll } from '../lib/storage'
+import { downloadBackup, readBackupFile, restoreBackup, summarizeBackup } from '../lib/backup'
 import { getConfig, saveConfig, testConfig, getMails, saveMailSettings, getPulse, savePulseSettings, pokePulse, getAgent, getMemory, deleteMemoryFact, deleteMemoryLoop, wipeMemory, importCharacterCard, getWorldbook, saveWorldEntry, deleteWorldEntry, getActionLog } from '../lib/api'
 import type { ActionLogEntry } from '../lib/api'
 import type { AgentSnapshot } from '../lib/api'
@@ -51,6 +52,13 @@ function relTime(at: number): string {
   if (diff < 24 * 3600_000) return `${Math.floor(diff / 3600_000)} 小时前`
   const d = new Date(at)
   return `${d.getMonth() + 1}月${d.getDate()}日`
+}
+
+/** 备份文件大小的人话显示 */
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
 /** 读文件为纯 base64（不带 data URL 前缀） */
@@ -334,6 +342,44 @@ export function SettingsApp({ character, onCharacterChange, settings, onChange, 
   // ---- 角色卡导入 ----
   const cardInputRef = useRef<HTMLInputElement>(null)
   const [cardStatus, setCardStatus] = useState<Status>(null)
+
+  const backupInputRef = useRef<HTMLInputElement>(null)
+  const [backupStatus, setBackupStatus] = useState<Status>(null)
+
+  const onExportBackup = () => {
+    try {
+      const { filename, bytes } = downloadBackup()
+      setBackupStatus({ kind: 'ok', text: `已导出 ${filename}（${formatBytes(bytes)}）` })
+    } catch (e) {
+      setBackupStatus({ kind: 'err', text: `导出失败：${e instanceof Error ? e.message : '未知错误'}` })
+    }
+  }
+
+  const onImportBackup = async (file: File | undefined) => {
+    if (!file) return
+    setBackupStatus({ kind: 'busy', text: '正在读取备份…' })
+    try {
+      const backup = await readBackupFile(file)
+      const summary = summarizeBackup(backup.data)
+      const when = backup.exportedAt ? new Date(backup.exportedAt).toLocaleString() : '未知时间'
+      const ok = confirm(
+        `备份时间：${when}\n` +
+          `${summary.messages} 条消息 · ${summary.photos} 张照片 · ${summary.notes} 条备忘 · ${summary.anniversaries} 个纪念日\n` +
+          `${summary.drafts} 封草稿 · ${summary.sent} 封已发送 · ${summary.trashed} 封回收站\n\n` +
+          '导入会覆盖这台设备上的现有数据，并同步覆盖服务端副本。确定继续？',
+      )
+      if (!ok) {
+        setBackupStatus(null)
+        return
+      }
+      await restoreBackup(backup)
+      setBackupStatus({ kind: 'ok', text: '导入完成，正在刷新…' })
+      // 让 App 重新从 localStorage 读一遍，比手动 setState 八个块可靠
+      setTimeout(() => location.reload(), 600)
+    } catch (e) {
+      setBackupStatus({ kind: 'err', text: `导入失败：${e instanceof Error ? e.message : '未知错误'}` })
+    }
+  }
 
   const onImportCard = async (file: File | undefined) => {
     if (!file) return
@@ -1045,6 +1091,35 @@ export function SettingsApp({ character, onCharacterChange, settings, onChange, 
           添加条目
         </button>
         {wbStatus && <p className={`config-status config-status-${wbStatus.kind}`}>{wbStatus.text}</p>}
+      </div>
+
+      <div className="settings-group" hidden={activePage !== 'data'}>
+        <p className="settings-group-title">备份</p>
+        <p className="settings-hint" style={{ textAlign: 'left' }}>
+          聊天、相册、备忘、人设、邮箱草稿都存在这台设备的浏览器里。换手机、换浏览器或清站点数据之前，先导出一份。
+        </p>
+        <div className="settings-actions">
+          <button className="ghost-btn" onClick={onExportBackup}>
+            导出备份
+          </button>
+          <button className="ghost-btn" onClick={() => backupInputRef.current?.click()}>
+            导入备份
+          </button>
+        </div>
+        <input
+          ref={backupInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            void onImportBackup(file)
+          }}
+        />
+        {backupStatus && (
+          <p className={`config-status config-status-${backupStatus.kind}`}>{backupStatus.text}</p>
+        )}
       </div>
 
       <div className="settings-group" hidden={activePage !== 'data'}>

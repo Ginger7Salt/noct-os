@@ -82,3 +82,26 @@ test('clearSyncDoc 清空各块但保留 rev 递增', () => {
   for (const key of mod.SYNC_SECTIONS) assert.equal(cleared[key], undefined)
   assert.equal(mod.getSyncDoc().chat, undefined)
 })
+
+test('replaceSyncDoc 整包覆盖，不按消息 ID 合并', () => {
+  mod.clearSyncDoc()
+  mod.mergeSyncDoc({
+    chat: { messages: [{ id: 'old', role: 'user', content: '旧', createdAt: 1 }] },
+    os: { photos: ['旧照片'] },
+  })
+  const before = mod.getSyncDoc().rev
+
+  const replaced = mod.replaceSyncDoc({
+    chat: { messages: [{ id: 'new', role: 'user', content: '新', createdAt: 2 }] },
+    reader: { fontSize: 20 },
+    nope: 1,
+  })
+
+  const chat = replaced.chat as { messages: { id: string }[] }
+  assert.deepEqual(chat.messages.map((message) => message.id), ['new'])
+  // 没带上来的块跟着清掉，而不是保留旧值
+  assert.equal(replaced.os, undefined)
+  assert.deepEqual(replaced.reader, { fontSize: 20 })
+  assert.equal('nope' in replaced, false)
+  assert.equal(replaced.rev, before + 1)
+})

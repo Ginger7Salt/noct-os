@@ -53,6 +53,7 @@ export interface SyncDoc {
   character?: unknown
   mailbox?: unknown
   appliedActions?: unknown
+  reader?: unknown
 }
 
 export function getSyncState() {
@@ -65,6 +66,11 @@ export function pushSyncState(state: unknown) {
 
 export function clearSyncState() {
   return post<{ state: SyncDoc }>('/api/sync/clear', {})
+}
+
+/** 整包覆盖服务端副本（导入备份用）；和 pushSyncState 的合并语义不同 */
+export function replaceSyncState(state: unknown) {
+  return post<{ state: SyncDoc }>('/api/sync/replace', state)
 }
 
 export interface ChatPayload {

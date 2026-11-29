@@ -94,7 +94,7 @@ import {
   type WorldEntryInput,
 } from './worldbook.ts'
 import { timeContext } from './time.ts'
-import { clearSyncDoc, getSyncDoc, mergeSyncDoc } from './sync.ts'
+import { clearSyncDoc, getSyncDoc, mergeSyncDoc, replaceSyncDoc } from './sync.ts'
 
 const MAX_BODY = 1_000_000
 
@@ -611,6 +611,15 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
       }
       if (req.method === 'POST' && url === '/api/sync/clear') {
         json(res, 200, { state: clearSyncDoc() })
+        return
+      }
+      if (req.method === 'POST' && url === '/api/sync/replace') {
+        // 导入备份：整包覆盖，不走 mergeChat（否则旧消息会混进来）
+        const payload = parse<Record<string, unknown>>(await readBody(req, MAX_SYNC_BODY))
+        if (!payload || typeof payload !== 'object') throw new LlmError('缺少同步数据', 400)
+        const state = replaceSyncDoc(payload)
+        broadcast('sync', { sections: ['chat'] })
+        json(res, 200, { state })
         return
       }
       // —— 世界书 ——

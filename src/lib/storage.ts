@@ -1,11 +1,14 @@
 import type { Character, ChatState, OsState, Settings, SyncableState } from './types'
 import { EMPTY_CHARACTER, moodForScore } from '../data/character'
 import { DEFAULT_THEME_ID } from '../themes'
+import { LOCAL_MAILBOX_KEY } from './mailbox'
+import { APPLIED_KEY } from './actions'
+import { READER_KEY } from './readerSettings'
 
-const CHAT_KEY = 'phone.chat.v1'
-const SETTINGS_KEY = 'phone.settings.v1'
-const OS_KEY = 'phone.os.v1'
-const CHARACTER_KEY = 'phone.character.v1'
+export const CHAT_KEY = 'phone.chat.v1'
+export const SETTINGS_KEY = 'phone.settings.v1'
+export const OS_KEY = 'phone.os.v1'
+export const CHARACTER_KEY = 'phone.character.v1'
 
 export const DEFAULT_SETTINGS: Settings = {
   themeId: DEFAULT_THEME_ID,
@@ -98,6 +101,29 @@ export function clearAll() {
   localStorage.removeItem(SETTINGS_KEY)
   localStorage.removeItem(OS_KEY)
   localStorage.removeItem(CHARACTER_KEY)
+}
+
+/** 本机所有数据块的键；导出/导入按这张表走，漏一个就会在换机时丢一块 */
+export const LOCAL_KEYS = {
+  chat: CHAT_KEY,
+  settings: SETTINGS_KEY,
+  os: OS_KEY,
+  character: CHARACTER_KEY,
+  mailbox: LOCAL_MAILBOX_KEY,
+  appliedActions: APPLIED_KEY,
+  reader: READER_KEY,
+} as const
+
+export type LocalKeyName = keyof typeof LOCAL_KEYS
+
+/** 原样读一块，没写过返回 undefined（导入时用它区分「空」和「没这块」） */
+export function readLocalBlock(name: LocalKeyName): unknown {
+  return readRaw<unknown>(LOCAL_KEYS[name])
+}
+
+/** 原样写一块；传 undefined 表示不动它 */
+export function writeLocalBlock(name: LocalKeyName, value: unknown) {
+  writeRaw(LOCAL_KEYS[name], value)
 }
 
 /** 本机是否已经有聊天记录（决定首次同步是「拉」还是「推」） */

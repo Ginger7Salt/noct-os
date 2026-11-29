@@ -11,9 +11,10 @@ import type { SyncDoc } from './api'
 import { applySyncableState, hasLocalChat, readSyncableState } from './storage'
 import { readLocalMailboxRaw, writeLocalMailboxRaw } from './mailbox'
 import { mergeAppliedActions, readAppliedActions } from './actions'
+import { READER_KEY, loadReaderSettings, saveReaderSettings } from './readerSettings'
 import type { SyncableState } from './types'
 
-const META_KEY = 'phone.sync.meta.v1'
+export const META_KEY = 'phone.sync.meta.v1'
 
 interface SyncMeta {
   /** 本机数据最后一次推上服务端的时间 */
@@ -47,12 +48,14 @@ function writeMeta(meta: SyncMeta) {
   }
 }
 
-/** 凑齐要镜像的六块；本机没写过的块留空，免得用默认值盖掉服务端 */
+/** 凑齐要镜像的七块；本机没写过的块留空，免得用默认值盖掉服务端 */
 export function collectSyncableState(): SyncableState {
   return {
     ...readSyncableState(),
     mailbox: readLocalMailboxRaw(),
     appliedActions: readAppliedActions(),
+    // 阅读器设置没改过就不带，免得用默认值盖掉服务端存的那份
+    reader: localStorage.getItem(READER_KEY) ? loadReaderSettings() : undefined,
   }
 }
 
@@ -65,6 +68,7 @@ function applyServerState(doc: SyncDoc) {
   })
   if (doc.mailbox) writeLocalMailboxRaw(doc.mailbox as Parameters<typeof writeLocalMailboxRaw>[0])
   mergeAppliedActions(doc.appliedActions)
+  if (doc.reader) saveReaderSettings(doc.reader as Parameters<typeof saveReaderSettings>[0])
 }
 
 /** 服务端有没有可用的副本 */
