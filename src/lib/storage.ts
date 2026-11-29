@@ -1,5 +1,5 @@
 import type { Character, ChatState, OsState, Settings, SyncableState } from './types'
-import { EMPTY_CHARACTER, moodForScore } from '../data/character'
+import { EMPTY_CHARACTER, moodForScore } from './character'
 import { DEFAULT_THEME_ID } from '../themes'
 import { LOCAL_MAILBOX_KEY } from './mailbox'
 import { APPLIED_KEY } from './actions'

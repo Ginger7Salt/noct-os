@@ -12,7 +12,7 @@ import {
   saveOs,
   saveSettings,
 } from './lib/storage'
-import { isCharacterReady } from './data/character'
+import { isCharacterReady } from './lib/character'
 import type { ActionContext, CharAction } from './lib/actions'
 import { resolveActions } from './lib/actions'
 import { HomeScreen } from './screens/HomeScreen'

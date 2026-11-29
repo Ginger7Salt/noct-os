@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import type { Character, ChatState, Settings } from '../lib/types'
-import { isCharacterReady } from '../data/character'
+import { isCharacterReady } from '../lib/character'
 import { sendChat, getTurn } from '../lib/llm'
 import { speak } from '../lib/speech'
 import type { CharAction } from '../lib/actions'
