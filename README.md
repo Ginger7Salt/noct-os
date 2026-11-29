@@ -288,7 +288,7 @@ export const mySkin: Theme = {
 - **手机 OS 外壳**：桌面壁纸 + 小组件 + App 图标网格 + 底部 Tab；桌面端显示拟物机身，移动端自动全屏
 - **App 路由**：消息 / 相册 / 备忘录 / 日历 / 设置，点图标进入，窗口 `×` 或 Home indicator 上滑返回
 - **桌面小组件**：时钟日期、在一起天数、最近一条消息预览
-- **角色卡**：`src/data/character.ts` 里改 `DEFAULT_CHARACTER`（名字、人设、说话风格、主题色、头像）
+- **角色卡**：设置页里填名字、人设、说话风格、主题色、头像；项目不内置任何角色，`src/lib/character.ts` 只提供空角色占位
 - **长期记忆**：只带最近 20 条消息给模型；消息超过 40 条时自动把旧对话压缩成 ≤300 字摘要存进 `memory`
 - **好感度 / 心情**：0-100 分映射到 平静 / 开心 / 害羞 / 担心 / 有点生气 / 黏人，会写进 system prompt 影响语气
 - **主动发消息**：设置里填间隔（分钟），空闲超过该时长后角色会主动开口，并触发系统通知
@@ -306,8 +306,7 @@ server/         后端（独立进程，零依赖）
   sync.ts         手机端数据的服务端镜像（data/sync.json）
   index.ts        入口
 src/
-  lib/          types / storage / api / sync / llm / speech / useClock
-  data/         character.ts（角色卡）
+  lib/          types / storage / api / sync / llm / speech / useClock / character（角色卡）
   themes/       皮肤包（noctOs / midnight）
   components/   StatusBar / Window / AppIcon / Widgets / AppShell / ChatHeader / MessageBubble / Composer
   screens/      HomeScreen / ChatScreen / PhotosApp / NotesApp / CalendarApp / SettingsApp
