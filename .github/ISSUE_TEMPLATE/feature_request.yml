@@ -1,0 +1,49 @@
+name: 功能建议
+description: 想要一个新功能，或者觉得某处可以更好
+title: '[Feature] '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先说清楚**你想解决什么问题**，比直接给方案更有用。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 现在哪里不顺手
+      description: 描述你遇到的具体场景，而不是「希望更强大」
+      placeholder: 每次换手机都要重新填一遍人设，因为 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你希望它变成什么样
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 你试过的替代办法
+      description: 有没有绕过去的方式？为什么不够用？
+    validations:
+      required: false
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 大概属于哪一块
+      options:
+        - 聊天 / 模型
+        - 记忆 / 世界书
+        - 相册 / 备忘 / 日历
+        - 邮箱 / 主动消息
+        - 小游戏
+        - 主题 / 外观
+        - 手机端 / PWA / 部署
+        - 其它
+    validations:
+      required: true

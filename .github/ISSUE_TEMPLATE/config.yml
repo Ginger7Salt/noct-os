@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题 / 密钥泄露
+    url: https://github.com/rkny6/noct-os/security/advisories/new
+    about: 请不要开公开 issue，走 SECURITY.md 里的私下渠道
+  - name: 使用问题
+    url: https://github.com/rkny6/noct-os/blob/main/README.md
+    about: 先看 README 的「在手机上运行」和「常见问题」

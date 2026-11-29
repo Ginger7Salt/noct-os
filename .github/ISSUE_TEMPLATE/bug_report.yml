@@ -1,0 +1,105 @@
+name: Bug 报告
+description: 有东西坏了、报错了、行为不对
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前先搜一下已有 issue，避免重复。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 一句话说清楚现象
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望是什么
+      description: 你本来以为会怎样
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开设置 → 模型与对话
+        2. 填入 ...
+        3. 点保存
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 设备 / 系统
+      placeholder: iPhone 15 / iOS 18.2，或 MacBook / macOS 15.2
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器
+      placeholder: Safari 18.2 / Chrome 131
+    validations:
+      required: true
+
+  - type: dropdown
+    id: access
+    attributes:
+      label: 访问方式
+      options:
+        - 电脑上 localhost:5173
+        - 手机上 https://<电脑域名>.local:5173
+        - 部署在 VPS / 服务器上的域名
+        - 其它
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: 是 PWA 安装到主屏，还是浏览器标签页
+      options:
+        - 已添加到主屏幕
+        - 浏览器标签页
+        - 两者都试过
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node 版本
+      description: 输出 `node -v` 的结果
+      placeholder: v24.2.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 截图
+      description: 浏览器控制台报错、终端里后端打印的日志、截图都可以贴在这里
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充
+      description: 有没有改过 .env、data/ 里的文件、主题、角色卡？
+    validations:
+      required: false
