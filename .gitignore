@@ -19,7 +19,8 @@ dev-dist
 !.env.example
 
 # 设置页保存的服务端运行时配置（含 API key）
-data/
+# 锚定到仓库根目录，避免误伤 src/data/ 这类源码目录
+/data/
 
 # 本地 HTTPS 证书（含私钥）
 .certs/
