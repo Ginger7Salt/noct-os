@@ -12,7 +12,7 @@ export const noctOs: Theme = {
     '--wallpaper':
       'linear-gradient(180deg, #524c5a 0%, #625b6c 54%, #665d72 100%)',
     /* 壁纸图片底边的实际取色：iOS「画布」只认纯色，安全区兜底要用它 */
-    '--wallpaper-bottom': '#4d4655',
+    '--wallpaper-bottom': '#232035',
 
     /* 毛玻璃：壁纸是全局背景，所有面板都是半透明浮在它之上 */
     '--glass': 'rgba(214,209,221,0.58)',

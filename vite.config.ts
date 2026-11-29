@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
           theme_color: '#524c5a',
           // 窗口若未铺满屏幕（iOS 缓存了旧的全屏设置），iOS 会用这个颜色填充窗口外区域；
           // 取壁纸图片底缘的实际取色，让底部可能出现的空隙和壁纸无缝衔接
-          background_color: '#4d4655',
+          background_color: '#232035',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',

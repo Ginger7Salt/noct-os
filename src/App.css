@@ -2,7 +2,6 @@
 
 .stage {
   height: 100%;
-  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,8 +49,6 @@
 @media (max-width: 500px), (display-mode: standalone) {
   .stage {
     height: 100%;
-    /* 去掉 dvh 下限，避免舞台比视口高出一截导致内容被顶出屏幕 */
-    min-height: 0;
   }
 
   .phone {
@@ -61,12 +58,18 @@
     max-width: none;
     max-height: none;
   }
+
+  /* 壁纸铺到屏幕物理边缘（含 Home 指示条那条），
+     但内容留在安全区内，免得图标和 Tab 被指示条压住 */
+  .phone-screen {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 /* 桌面模式（PWA）下，万一窗口仍比屏幕矮一点，露出的底色用壁纸底边颜色兜底，看不出接缝 */
 @media (display-mode: standalone) {
   .stage {
-    background-color: var(--wallpaper-bottom, #4d4655);
+    background-color: var(--wallpaper-bottom, #232035);
     background-image: var(--wallpaper, linear-gradient(180deg, #524c5a 0%, #665d72 100%));
   }
 }
