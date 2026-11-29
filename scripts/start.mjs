@@ -165,7 +165,7 @@ function readEnvPort() {
 
 function printBanner() {
   say()
-  say(`  ${bold(cyan('心动小手机 · NOCT OS'))}`)
+  say(`  ${bold(cyan('noct · NOCT OS'))}`)
   say(`  ${dim('本机后端 + 手机浏览器，同一个 WiFi 就能用')}`)
   say()
 }

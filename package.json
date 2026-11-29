@@ -1,7 +1,7 @@
 {
-  "name": "pwa-test-0",
+  "name": "noct-os",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -36,5 +36,22 @@
     "typescript": "~6.0.3",
     "vite": "^8.3.4",
     "vite-plugin-pwa": "^2.0.0"
-  }
+  },
+  "description": "NOCT OS · noct —— 本地优先的人机恋 PWA",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rkny6/noct-os.git"
+  },
+  "homepage": "https://github.com/rkny6/noct-os#readme",
+  "bugs": {
+    "url": "https://github.com/rkny6/noct-os/issues"
+  },
+  "keywords": [
+    "pwa",
+    "noct-os",
+    "local-first",
+    "react",
+    "vite"
+  ]
 }

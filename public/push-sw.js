@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : '' }
   }
-  const title = data.title || '心动小手机'
+  const title = data.title || 'noct'
   event.waitUntil(
     (async () => {
       await self.registration.showNotification(title, {

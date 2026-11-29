@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title 心动小手机 · NOCT OS
+title noct · NOCT OS
 cd /d "%~dp0"
 
 where node >nul 2>nul

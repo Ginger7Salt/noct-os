@@ -1,9 +1,9 @@
 import type { Theme } from './types'
 
-/** 心动小手机 · NOCT OS：烟紫夜色、雾面壁纸与浅灰紫窗口 */
+/** noct · NOCT OS：烟紫夜色、雾面壁纸与浅灰紫窗口 */
 export const noctOs: Theme = {
   id: 'noct-os',
-  name: '心动小手机',
+  name: 'noct',
   vars: {
     '--bg': '#5a5466',
     '--bg-deep': '#484351',

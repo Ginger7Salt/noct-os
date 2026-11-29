@@ -1,4 +1,4 @@
-# 心动小手机 · NOCT OS
+# noct · NOCT OS
 
 打开 PWA 就像打开一台真手机：桌面壁纸、小组件、App 图标网格、底部 Tab，点图标进入对应 App。可安装到主屏当独立 App 用。
 
@@ -248,7 +248,7 @@ export const mySkin: Theme = {
 
 然后在 [src/themes/index.ts](src/themes/index.ts) 的 `THEMES` 数组里注册，App 设置页会自动出现这个皮肤，点击即时切换（`applyTheme()` 把变量写到 `:root`）。
 
-内置两套：**心动小手机**（NOCT OS，淡紫灰 + 方角 + 等宽字体）、**深夜**（深色玻璃 + 圆角）。
+内置两套：**noct**（NOCT OS，淡紫灰 + 方角 + 等宽字体）、**深夜**（深色玻璃 + 圆角）。
 
 ## 功能
 

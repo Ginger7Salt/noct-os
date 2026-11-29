@@ -20,11 +20,11 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg'],
+        includeAssets: ['favicon-48.png', 'apple-touch-icon.png'],
         manifest: {
-          name: '心动小手机',
-          short_name: '心动小手机',
-          description: 'NOCT OS · 人机恋小手机',
+          name: 'noct',
+          short_name: 'noct',
+          description: 'NOCT OS · 本地优先的人机恋 PWA',
           theme_color: '#524c5a',
           // 窗口若未铺满屏幕（iOS 缓存了旧的全屏设置），iOS 会用这个颜色填充窗口外区域；
           // 取壁纸图片底缘的实际取色，让底部可能出现的空隙和壁纸无缝衔接
