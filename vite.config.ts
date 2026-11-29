@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 const manifest = {
   name: 'noct',
   short_name: 'noct',
-  description: 'NOCT OS · 本地优先的人机恋 PWA',
+  description: 'noctOS · 本地优先的人机恋 PWA',
   theme_color: '#524c5a',
   background_color: '#232035',
   display: 'standalone' as const,
@@ -65,7 +65,12 @@ export default defineConfig(({ mode, command }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon-48.png', 'apple-touch-icon.png'],
+        includeAssets: [
+          'favicon-16.png',
+          'favicon-32.png',
+          'favicon-48.png',
+          'apple-touch-icon.png',
+        ],
         manifest,
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
