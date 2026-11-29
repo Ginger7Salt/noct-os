@@ -58,16 +58,13 @@ body {
   overscroll-behavior: none;
 }
 
-/* 桌面模式（从主屏图标启动的 PWA）没有地址栏。
-   这里刻意用 dvh 而不是 lvh：iOS 上 lvh 是「地址栏收起时」的高度，
-   比 PWA 实际能画到的区域高出一截（iPhone 13 Pro Max 约 34px），
-   多出来的那条会露出 body 的底色，看起来就是底部一块灰框。
-   dvh 在 standalone 下等于真实可视高度，不会再溢出。 */
+/* standalone 的 dvh 在 iOS 上止于底部安全区上沿；补上安全区高度，
+   让根节点和壁纸延伸到 Home 指示条后面。页面内容仍由各自的安全区 padding 避让。 */
 @media (display-mode: standalone) {
   html,
   body,
   #root {
-    height: 100dvh;
+    height: calc(100dvh + env(safe-area-inset-bottom, 0px));
   }
 }
 
