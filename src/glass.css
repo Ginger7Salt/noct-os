@@ -582,7 +582,8 @@
 
 @media (display-mode: standalone) {
   :root[data-theme-style='noct-os'] .home-scroll {
-    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-top: calc(20px + env(safe-area-inset-top));
+    padding-bottom: calc(2px + env(safe-area-inset-bottom));
   }
 }
 
