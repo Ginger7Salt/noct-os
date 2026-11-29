@@ -59,11 +59,6 @@
     max-height: none;
   }
 
-  /* 壁纸铺到屏幕物理边缘（含 Home 指示条那条），
-     但内容留在安全区内，免得图标和 Tab 被指示条压住 */
-  .phone-screen {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
 }
 
 /* 桌面模式（PWA）下，万一窗口仍比屏幕矮一点，露出的底色用壁纸底边颜色兜底，看不出接缝 */
@@ -1989,7 +1984,7 @@
 }
 
 .home-screen .home-indicator {
-  height: 22px;
+  height: calc(22px + env(safe-area-inset-bottom));
   background: transparent;
 }
 /* ---------- App 工具栏（备忘录 / 邮箱共用） ---------- */
