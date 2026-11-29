@@ -1126,7 +1126,7 @@
   opacity: 0.9;
 }
 
-/* ---------- 通透玻璃变体：复用 NOCT OS 结构，减轻面板遮罩 ---------- */
+/* ---------- 通透玻璃变体：复用 noctOS 结构，减轻面板遮罩 ---------- */
 :root[data-theme='noct-glass'] .app-shell::before {
   background:
     radial-gradient(ellipse at 14% 0%, rgba(244, 230, 255, 0.12), transparent 46%),

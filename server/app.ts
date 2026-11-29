@@ -98,7 +98,7 @@ import { clearSyncDoc, getSyncDoc, mergeSyncDoc, replaceSyncDoc } from './sync.t
 
 const MAX_BODY = 1_000_000
 
-/** 启动器认领进程用：/api/healthz 回这个值才算「是 NOCT OS」 */
+/** 启动器认领进程用：/api/healthz 回这个值才算「是 noctOS」 */
 export const APP_ID = 'noct-os'
 /** 同步接口要带上相册（base64 图片），单独放宽 */
 const MAX_SYNC_BODY = 32_000_000
@@ -511,7 +511,7 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
     return
   }
 
-  // 启动器（scripts/start.mjs）靠它确认「这个端口上跑的是不是 NOCT OS」，
+  // 启动器（scripts/start.mjs）靠它确认「这个端口上跑的是不是 noctOS」，
   // 免得把别人的服务当成自己的、或者把已经在跑的自己又拉一遍。
   if (req.method === 'GET' && url === '/api/healthz') {
     json(res, 200, { app: APP_ID, pid: process.pid, port: config.port })

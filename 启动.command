@@ -1,5 +1,5 @@
 #!/bin/bash
-# macOS 双击启动：Finder 里双击这个文件，会开一个终端窗口跑 NOCT OS。
+# macOS 双击启动：Finder 里双击这个文件，会开一个终端窗口跑 noctOS。
 # 第一次双击如果提示「无法打开，因为来自身份不明的开发者」，右键 → 打开 即可。
 cd "$(dirname "$0")" || exit 1
 

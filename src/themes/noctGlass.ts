@@ -1,7 +1,7 @@
 import type { Theme } from './types'
 import { noctOs } from './noctOs'
 
-/** 通透玻璃：沿用 NOCT OS 的布局和色系，降低面板遮罩并强化折射高光 */
+/** 通透玻璃：沿用 noctOS 的布局和色系，降低面板遮罩并强化折射高光 */
 export const noctGlass: Theme = {
   ...noctOs,
   id: 'noct-glass',

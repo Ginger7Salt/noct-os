@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NOCT OS 开发服务启停脚本（launchd 托管的 server / web 两个服务）
+# noctOS 开发服务启停脚本（launchd 托管的 server / web 两个服务）
 # 用法: noct-os-dev <start|stop|restart|status> [server|web|all]
 #   全局命令（~/.local/bin 软链，按名字隐含目标）:
 #     noct-server <start|stop|restart|status>  # 只操作后端 :8787

@@ -113,7 +113,7 @@ function portInUse(port) {
   })
 }
 
-/** 这个端口上跑的是不是 NOCT OS？是的话返回它的 pid。 */
+/** 这个端口上跑的是不是 noctOS？是的话返回它的 pid。 */
 async function probeNoct(port) {
   try {
     const res = await fetch(`http://127.0.0.1:${port}/api/healthz`, {
@@ -165,7 +165,7 @@ function readEnvPort() {
 
 function printBanner() {
   say()
-  say(`  ${bold(cyan('noct · NOCT OS'))}`)
+  say(`  ${bold(cyan('noct · noctOS'))}`)
   say(`  ${dim('本机后端 + 手机浏览器，同一个 WiFi 就能用')}`)
   say()
 }
@@ -237,7 +237,7 @@ async function main() {
       port = candidate
       break
     }
-    // 端口被占，但占它的可能就是 NOCT OS（比如 PORT 被改过、或者上一份还没退干净）
+    // 端口被占，但占它的可能就是 noctOS（比如 PORT 被改过、或者上一份还没退干净）
     const found = await probeNoct(candidate)
     if (found) {
       printReady(found.port, true)

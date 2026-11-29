@@ -19,7 +19,7 @@ interface Props {
   className?: string
 }
 
-/** NOCT OS 的窗口式面板：深紫标题栏 + 方角 + 细边框 */
+/** noctOS 的窗口式面板：深紫标题栏 + 方角 + 细边框 */
 export function Window({
   title,
   icon,

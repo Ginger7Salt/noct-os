@@ -1,4 +1,4 @@
-# 手机访问 NOCT OS（局域网 HTTPS）
+# 手机访问 noctOS（局域网 HTTPS）
 
 在局域网内的手机上以 HTTPS 访问开发服务器，并安装为 PWA（全屏、独立图标）。
 

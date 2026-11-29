@@ -1,6 +1,6 @@
 import type { Theme } from './types'
 
-/** noct · NOCT OS：烟紫夜色、雾面壁纸与浅灰紫窗口 */
+/** noct · noctOS：烟紫夜色、雾面壁纸与浅灰紫窗口 */
 export const noctOs: Theme = {
   id: 'noct-os',
   name: 'noct',

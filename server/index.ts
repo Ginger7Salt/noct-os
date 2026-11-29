@@ -97,7 +97,7 @@ server.on('error', (err: NodeJS.ErrnoException) => {
         '',
         `  [server] 端口 ${config.port} 已经被占用了。`,
         '',
-        '  可能是上一次的 NOCT OS 还没退干净，也可能是别的程序在用这个端口。',
+        '  可能是上一次的 noctOS 还没退干净，也可能是别的程序在用这个端口。',
         '  换个端口再起：',
         `       PORT=${config.port + 1} npm start`,
         '',

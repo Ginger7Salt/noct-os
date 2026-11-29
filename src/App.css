@@ -1,4 +1,4 @@
-/* ===== NOCT OS 布局：全部尺寸/颜色走主题变量 ===== */
+/* ===== noctOS 布局：全部尺寸/颜色走主题变量 ===== */
 
 .stage {
   height: 100%;
@@ -1358,7 +1358,7 @@
   border: var(--border-width) solid var(--border-soft);
 }
 
-/* ===== 桌面壁纸与首页（NOCT OS 初始屏幕） ===== */
+/* ===== 桌面壁纸与首页（noctOS 初始屏幕） ===== */
 .home-screen {
   position: relative;
 }

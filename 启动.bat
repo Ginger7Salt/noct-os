@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title noct · NOCT OS
+title noct · noctOS
 cd /d "%~dp0"
 
 where node >nul 2>nul
