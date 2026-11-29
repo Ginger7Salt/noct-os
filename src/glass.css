@@ -1,0 +1,4849 @@
+/* ==========================================================================
+   毛玻璃层 · 只作用于 noct-os 皮肤（midnight 不受影响）
+   颜色/透明度来自 themes/noctOs.ts 里的 --g-* 和 --panel* 变量，这里只管"质感"：
+   模糊、上沿高光、一圈细边、柔和投影。想整体调透明度，去改变量，不用动这里。
+
+   分层规则（重要）：
+   · backdrop-filter 只放在"直接压在壁纸上"的东西上：应用底板、桌面小组件、桌面图标。
+   · 应用里的卡片/气泡/输入框不再各自模糊 —— 它们的背后已经是模糊过的底板，
+     再模糊一次看不出区别，还会让 iPhone 滚动掉帧。它们靠半透明 + 高光边缘出层次。
+   · 底板的模糊挂在 ::before 上而不是 .app-shell 本身：带 backdrop-filter 的元素会成为
+     "背景根"，它里面的子元素就取不到壁纸了。
+   ========================================================================== */
+
+/* ---------- 应用底板：壁纸被磨成雾 ---------- */
+:root[data-theme-style='noct-os'] .app-shell {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme-style='noct-os'] .app-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 38%),
+    var(--g-pane);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(1.1);
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(1.1);
+}
+
+/* 打开应用时，桌面本体先糊成色块（普通 filter，Safari 上最稳），
+   不然桌面小组件的字会透过半透明的应用窗口"鬼影"般露出来。
+   用 :has() 判断，不用改 TSX。 */
+:root[data-theme-style='noct-os'] .phone-screen .home-content {
+  transition: filter 0.28s ease;
+}
+
+:root[data-theme-style='noct-os'] .phone-screen:has(.app-shell) .home-content {
+  filter: blur(22px) saturate(1.15);
+}
+
+/* 应用统一采用聊天页的夜间烟雾玻璃底板 */
+:root[data-theme-style='noct-os'] .app-shell::before {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 30%),
+    var(--g-pane-night);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.5) brightness(0.9);
+  backdrop-filter: blur(var(--g-blur)) saturate(1.5) brightness(0.9);
+}
+
+:root[data-theme-style='noct-os'] .app-shell:has(.app-body) {
+  --bg: rgba(42, 36, 56, 0.55);
+  --panel: var(--g-smoke);
+  --panel-alt: rgba(255, 255, 255, 0.08);
+  --panel-sunken: rgba(255, 255, 255, 0.14);
+  --text: var(--player-text);
+  --text-dim: var(--player-dim);
+  --text-invert: var(--player-text);
+  --border: var(--g-rim);
+  --border-soft: var(--glass-edge-soft);
+  --accent: var(--player-bar-fill);
+  --accent-soft: rgba(221, 214, 228, 0.34);
+  --danger: #f0a3b1;
+  --line: rgba(255, 255, 255, 0.12);
+  --titlebar: rgba(255, 255, 255, 0.06);
+  --titlebar-text: var(--player-text);
+  --glass-edge: var(--g-rim);
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .app-shell:has(.settings-app)::before {
+  -webkit-backdrop-filter: blur(16px) saturate(1.15) brightness(0.94);
+  backdrop-filter: blur(16px) saturate(1.15) brightness(0.94);
+}
+
+:root[data-theme-style='noct-os'] .app-shell:has(.mail-app)::before {
+  -webkit-backdrop-filter: blur(18px) saturate(1.18) brightness(0.94);
+  backdrop-filter: blur(18px) saturate(1.18) brightness(0.94);
+}
+
+:root[data-theme-style='noct-os'] .chat-screen,
+:root[data-theme-style='noct-os'] .book-screen {
+  background: transparent;
+}
+
+/* ---------- 应用内卡片：夜色玻璃，浅色字 ---------- */
+:root[data-theme-style='noct-os'] .settings-group,
+:root[data-theme-style='noct-os'] .note-card,
+:root[data-theme-style='noct-os'] .note-detail,
+:root[data-theme-style='noct-os'] .mail-card,
+:root[data-theme-style='noct-os'] .mail-detail,
+:root[data-theme-style='noct-os'] .mail-reply,
+:root[data-theme-style='noct-os'] .book-shelf-item,
+:root[data-theme-style='noct-os'] .book-note-card,
+:root[data-theme-style='noct-os'] .theme-item,
+:root[data-theme-style='noct-os'] .app-body > .window,
+:root[data-theme-style='noct-os'] .app-body .card {
+  background-image: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  border-color: var(--g-rim);
+  box-shadow:
+    inset 0 1px 0 var(--g-hi),
+    inset 0 -1px 0 var(--g-lo),
+    var(--g-drop);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-group,
+:root[data-theme-style='noct-os'] .settings-app .settings-section-card,
+:root[data-theme-style='noct-os'] .settings-app .theme-item {
+  background-color: rgba(58, 51, 74, 0.68);
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .theme-item-active {
+  border-color: var(--accent);
+}
+
+:root[data-theme-style='noct-os'] .note-card:active,
+:root[data-theme-style='noct-os'] .mail-card:active {
+  background-color: var(--panel-sunken);
+}
+
+/* 未读 / 置顶：用一圈淡紫光，而不是实线边框 */
+:root[data-theme-style='noct-os'] .mail-card.unread {
+  border-color: rgba(190, 170, 235, 0.75);
+  box-shadow:
+    inset 0 1px 0 var(--g-hi),
+    0 0 0 1px rgba(190, 170, 235, 0.25),
+    var(--g-drop);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card {
+  background-image: none;
+  background-color: rgba(58, 51, 74, 0.54);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card.unread {
+  background-color: rgba(132, 120, 160, 0.14);
+  border-left-color: var(--player-send);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-detail,
+:root[data-theme-style='noct-os'] .mail-app .mail-reply {
+  background-color: rgba(58, 51, 74, 0.68);
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar,
+:root[data-theme-style='noct-os'] .calendar-app .app-toolbar,
+:root[data-theme-style='noct-os'] .notes-app .app-toolbar {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgba(235, 226, 246, 0.16);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.12), transparent 58%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.08)),
+    rgba(54, 46, 70, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 7px 18px rgba(18, 12, 32, 0.18);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-title,
+:root[data-theme-style='noct-os'] .calendar-app .app-toolbar-title,
+:root[data-theme-style='noct-os'] .notes-app .app-toolbar-title {
+  justify-self: center;
+  color: var(--player-text);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+:root[data-theme-style='noct-os'] .notes-app .app-toolbar-leading {
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+:root[data-theme-style='noct-os'] .notes-app .app-toolbar-leading > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+:root[data-theme-style='noct-os'] .notes-app .app-toolbar-leading .app-toolbar-btn {
+  padding-inline: 7px;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-btn,
+:root[data-theme-style='noct-os'] .calendar-app .app-toolbar-btn,
+:root[data-theme-style='noct-os'] .notes-app .app-toolbar-btn,
+:root[data-theme-style='noct-os'] .mail-compose-icon {
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04)),
+    rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 8px rgba(25, 19, 38, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-btn:active,
+:root[data-theme-style='noct-os'] .calendar-app .app-toolbar-btn:active,
+:root[data-theme-style='noct-os'] .notes-app .app-toolbar-btn:active,
+:root[data-theme-style='noct-os'] .mail-compose-icon:active {
+  background-color: rgba(221, 214, 228, 0.24);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-folders {
+  padding: 5px;
+  gap: 5px;
+  border-color: rgba(235, 226, 246, 0.16);
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025)),
+    rgba(47, 40, 61, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-folder {
+  color: rgba(242, 238, 243, 0.72);
+  border-radius: 9px;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-folder.active {
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)),
+    rgba(132, 120, 160, 0.34);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(25, 19, 38, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-folder-count {
+  color: var(--player-dim);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-hint {
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)),
+    rgba(54, 46, 70, 0.38);
+  color: var(--player-dim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-inbox-toolbar {
+  color: var(--player-dim);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply.mine {
+  background-color: rgba(132, 120, 160, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-input {
+  color: var(--player-text);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-input::placeholder {
+  color: rgba(228, 221, 236, 0.72);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card {
+  padding: 13px;
+  border-color: rgba(235, 226, 246, 0.16);
+  border-radius: 13px;
+  background-image:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.1), transparent 62%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.025) 52%, rgba(255, 255, 255, 0.08));
+  background-color: rgba(54, 46, 70, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 7px 16px rgba(18, 12, 32, 0.16);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card:active {
+  background-color: rgba(132, 120, 160, 0.34);
+  transform: scale(0.99);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card.unread {
+  border-color: rgba(221, 207, 240, 0.48);
+  border-left: 3px solid #d5c4e6;
+  background-color: rgba(132, 120, 160, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(190, 170, 235, 0.14),
+    0 7px 18px rgba(18, 12, 32, 0.18);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-sender {
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-time,
+:root[data-theme-style='noct-os'] .mail-app .mail-card-preview {
+  color: rgba(228, 221, 236, 0.78);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-empty {
+  color: var(--player-dim);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-empty-icon {
+  color: rgba(242, 238, 243, 0.82);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-detail {
+  padding: 18px 15px 15px;
+  border-color: rgba(235, 226, 246, 0.18);
+  border-radius: 14px;
+  background-image:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.11), transparent 62%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035) 52%, rgba(255, 255, 255, 0.09));
+  background-color: rgba(54, 46, 70, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 24px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply {
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035)),
+    rgba(54, 46, 70, 0.36);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply.mine {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04)),
+    rgba(132, 120, 160, 0.28);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose {
+  padding: 6px 12px 0;
+  border: 1px solid rgba(235, 226, 246, 0.16);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.1), transparent 62%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025) 52%, rgba(255, 255, 255, 0.07)),
+    rgba(54, 46, 70, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(18, 12, 32, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-row {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-row input,
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-body {
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-row input::placeholder,
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-body::placeholder {
+  color: rgba(228, 221, 236, 0.66);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-footer {
+  border-top-color: rgba(255, 255, 255, 0.14);
+  color: var(--player-dim);
+}
+
+:root[data-theme-style='noct-os'] .note-card.memo-card {
+  background-color: rgba(228, 216, 248, 0.56);
+}
+
+:root[data-theme-style='noct-os'] .memo-card-label {
+  color: var(--g-ink);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-list {
+  gap: 12px;
+  padding-top: 4px;
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-card {
+  padding: 15px 16px;
+  color: var(--player-text);
+  border-color: rgba(235, 226, 246, 0.18);
+  border-radius: 13px;
+  background-image:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.12), transparent 60%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.025) 52%, rgba(255, 255, 255, 0.08));
+  background-color: rgba(54, 46, 70, 0.46);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px rgba(18, 12, 32, 0.18);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-card:active {
+  background-color: rgba(132, 120, 160, 0.42);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-card-title {
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-card-body,
+:root[data-theme-style='noct-os'] .notes-app .note-card-time {
+  color: rgba(228, 221, 236, 0.8);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-card.memo-card {
+  border-color: rgba(225, 207, 240, 0.3);
+  background-image:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.17), transparent 60%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.045) 52%, rgba(255, 255, 255, 0.1));
+  background-color: rgba(77, 65, 94, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 22px rgba(18, 12, 32, 0.22);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .memo-card-label {
+  padding: 3px 9px;
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)),
+    rgba(54, 46, 70, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-card-del {
+  color: var(--player-dim);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-card-del:active {
+  color: #f0a3b1;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-empty {
+  margin: 40px 8px;
+  padding: 28px 20px;
+  border: 1px solid rgba(235, 226, 246, 0.16);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.1), transparent 62%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025)),
+    rgba(54, 46, 70, 0.34);
+  color: var(--player-dim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 18px rgba(18, 12, 32, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-empty-icon {
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-detail {
+  padding: 20px 17px;
+  color: var(--player-text);
+  border-color: rgba(235, 226, 246, 0.18);
+  border-radius: 14px;
+  background-image:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.12), transparent 62%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035) 52%, rgba(255, 255, 255, 0.09));
+  background-color: rgba(54, 46, 70, 0.54);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 24px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-detail-title,
+:root[data-theme-style='noct-os'] .notes-app .note-detail-body {
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-detail-meta {
+  color: var(--player-dim);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-editor {
+  padding: 14px;
+  border: 1px solid rgba(235, 226, 246, 0.17);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.12), transparent 62%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 52%, rgba(255, 255, 255, 0.07)),
+    rgba(54, 46, 70, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px rgba(18, 12, 32, 0.18);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-title-input {
+  padding: 10px 11px;
+  color: var(--player-text);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-title-input::placeholder,
+:root[data-theme-style='noct-os'] .notes-app .note-body-input::placeholder {
+  color: rgba(228, 221, 236, 0.68);
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-body-input {
+  color: var(--player-text);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+}
+
+:root[data-theme-style='noct-os'] .notes-app .note-editor-footer {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- 输入框：往里凹的玻璃 ---------- */
+:root[data-theme-style='noct-os'] .field input:not([type]),
+:root[data-theme-style='noct-os'] .field input[type='text'],
+:root[data-theme-style='noct-os'] .field input[type='password'],
+:root[data-theme-style='noct-os'] .field input[type='number'],
+:root[data-theme-style='noct-os'] .field textarea,
+:root[data-theme-style='noct-os'] .note-title-input,
+:root[data-theme-style='noct-os'] .note-body-input,
+:root[data-theme-style='noct-os'] .mail-reply-input {
+  background-color: rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--g-rim);
+  box-shadow:
+    inset 0 2px 5px rgba(40, 30, 58, 0.16),
+    0 1px 0 var(--g-lo);
+}
+
+:root[data-theme-style='noct-os'] .field input:focus,
+:root[data-theme-style='noct-os'] .field textarea:focus,
+:root[data-theme-style='noct-os'] .note-title-input:focus,
+:root[data-theme-style='noct-os'] .note-body-input:focus,
+:root[data-theme-style='noct-os'] .mail-reply-input:focus {
+  background-color: rgba(255, 255, 255, 0.32);
+  border-color: var(--g-focus);
+  outline: none;
+}
+
+/* ---------- 按钮 ---------- */
+:root[data-theme-style='noct-os'] .ghost-btn,
+:root[data-theme-style='noct-os'] .app-toolbar-btn,
+:root[data-theme-style='noct-os'] .book-secondary-btn {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--g-rim);
+  box-shadow: inset 0 1px 0 var(--g-hi), 0 4px 10px rgba(28, 22, 40, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-inbox-toolbar .app-toolbar-btn,
+:root[data-theme-style='noct-os'] .mail-app .mail-send-btn {
+  color: #fff;
+  background-color: #655878;
+  border-color: #655878;
+}
+
+:root[data-theme-style='noct-os'] .primary-btn,
+:root[data-theme-style='noct-os'] .book-primary-btn {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 var(--g-hi), 0 6px 14px rgba(28, 22, 40, 0.22);
+}
+
+/* ==========================================================================
+   桌面：小组件 = 烟雾玻璃（直接压在壁纸上，所以这里才需要 backdrop-filter）
+   壁纸是深紫夜景，面板里统一用浅色字，保证任何位置都看得清
+   ========================================================================== */
+:root[data-theme-style='noct-os'] .home-scroll {
+  font-family: ui-serif, 'Songti SC', 'STSong', 'Noto Serif CJK SC',
+    'Source Han Serif SC', 'SimSun', serif;
+  letter-spacing: 0;
+  gap: 16px;
+  padding-top: 68px;
+}
+
+@media (display-mode: standalone) {
+  :root[data-theme-style='noct-os'] .home-scroll {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .window {
+  position: relative;
+  overflow: visible;
+  --text: var(--home-text);
+  --text-dim: var(--home-text-dim);
+  color: var(--home-text);
+  background-color: rgba(54, 46, 70, 0.32);
+  background-image:
+    radial-gradient(ellipse 72px 52px at 0 0, rgba(246, 236, 255, 0.17), transparent 82%),
+    radial-gradient(ellipse 72px 52px at 100% 100%, rgba(246, 236, 255, 0.15), transparent 82%),
+    radial-gradient(ellipse 56px 44px at 100% 0, rgba(226, 205, 246, 0.1), transparent 82%),
+    radial-gradient(ellipse 56px 44px at 0 100%, rgba(226, 205, 246, 0.08), transparent 82%),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.11),
+      rgba(255, 255, 255, 0.025) 55%,
+      rgba(255, 255, 255, 0.08)
+    );
+  border: 1px solid rgba(235, 226, 246, 0.18);
+  border-radius: 10px;
+  /* 边缘中段保持克制，转角亮线由 ::before 单独绘制。 */
+  box-shadow:
+    0 10px 24px rgba(18, 12, 32, 0.3);
+  -webkit-backdrop-filter: blur(var(--g-blur-widget)) saturate(var(--g-sat)) brightness(1.06);
+  backdrop-filter: blur(var(--g-blur-widget)) saturate(var(--g-sat)) brightness(1.06);
+}
+
+/* Corner light stays on the rounded edge instead of blooming across the card or wallpaper. */
+:root[data-theme-style='noct-os'] .home-scroll .window::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background:
+    radial-gradient(ellipse 150px 100px at 0 0, rgba(246, 236, 255, 0.96), rgba(246, 236, 255, 0.3) 12%, transparent 58%),
+    radial-gradient(ellipse 150px 100px at 100% 100%, rgba(246, 236, 255, 0.86), rgba(246, 236, 255, 0.25) 12%, transparent 58%),
+    radial-gradient(ellipse 122px 82px at 100% 0, rgba(226, 205, 246, 0.68), transparent 48%),
+    radial-gradient(ellipse 122px 82px at 0 100%, rgba(226, 205, 246, 0.64), transparent 48%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 3px rgba(246, 236, 255, 0.4));
+  pointer-events: none;
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .window::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  width: 18px;
+  height: 18px;
+  background: rgba(255, 250, 255, 0.72);
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.82)) drop-shadow(0 0 6px rgba(232, 207, 255, 0.62));
+  pointer-events: none;
+}
+
+:root[data-theme-style='noct-os'] .window-clock::after {
+  left: 0;
+  top: 50%;
+  transform: translate(-28%, -50%);
+}
+
+:root[data-theme-style='noct-os'] .window-days::after {
+  right: 0;
+  top: 22%;
+}
+
+:root[data-theme-style='noct-os'] .window-mail::after,
+:root[data-theme-style='noct-os'] .window-memo::after {
+  display: none;
+}
+
+:root[data-theme-style='noct-os'] .window-player::after {
+  right: 9px;
+  top: 8px;
+}
+
+/* 标题栏：细分隔线和更明确的窗口标题 */
+:root[data-theme-style='noct-os'] .home-scroll .window-bar,
+:root[data-theme-style='noct-os'] .window-dark .window-bar,
+:root[data-theme-style='noct-os'] .window-clock .window-bar,
+:root[data-theme-style='noct-os'] .window-days .window-bar,
+:root[data-theme-style='noct-os'] .window-mail .window-bar,
+:root[data-theme-style='noct-os'] .window-memo .window-bar {
+  background: transparent;
+  color: var(--home-text);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  padding: 4px 12px;
+  text-transform: none;
+  opacity: 1;
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .window-memo {
+  width: 49%;
+  align-self: flex-start;
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .home-top-widgets {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .home-app-grid {
+  margin-top: 33px;
+  gap: 18px 6px;
+  padding-top: 12px;
+}
+
+:root[data-theme-style='noct-os'] .home-screen .home-indicator::after {
+  background: #f2eef3;
+  opacity: 1;
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .window-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 6px rgba(235, 213, 255, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .days-count .logo-heart-icon {
+  color: var(--home-text);
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .mail-row {
+  border-bottom: 0;
+}
+
+:root[data-theme-style='noct-os'] .home-scroll .mail-row::before {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* 正在播放：窗口体不再叠一层实色，只留进度条等小件的玻璃 */
+:root[data-theme-style='noct-os'] .home-scroll .window-dark .window-body {
+  background: transparent;
+}
+
+:root[data-theme-style='noct-os'] .player-album {
+  background-image: linear-gradient(140deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 0 var(--g-hi);
+}
+
+/* ---------- 桌面图标：磨砂方块，字形用浅色 ---------- */
+:root[data-theme-style='noct-os'] .home-app-grid .app-icon-tile {
+  max-width: 56px;
+  border-radius: 15%;
+  color: #f8f4fb;
+  background-color: rgba(120, 108, 142, 0.2);
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 52%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  border: 1px solid var(--g-rim);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -10px 16px rgba(40, 30, 62, 0.14),
+    0 8px 18px rgba(24, 18, 36, 0.3);
+  -webkit-backdrop-filter: blur(var(--g-blur-widget)) saturate(1.8) brightness(1.08);
+  backdrop-filter: blur(var(--g-blur-widget)) saturate(1.8) brightness(1.08);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+:root[data-theme-style='noct-os'] .home-app-grid .app-icon-tile svg {
+  width: 38%;
+  height: 38%;
+  filter: drop-shadow(0 1px 1px rgba(30, 22, 46, 0.4));
+}
+
+:root[data-theme-style='noct-os'] .home-app-grid .app-icon:active .app-icon-tile {
+  background-color: rgba(150, 136, 176, 0.34);
+  transform: scale(0.95);
+}
+
+/* 桌面图标文字直接落在壁纸上（月光倒影那一块很亮），靠投影托住 */
+:root[data-theme-style='noct-os'] .home-app-grid .app-icon-label {
+  color: #fff;
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.85), 0 0 10px rgba(22, 16, 34, 0.55);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* 未读角标：实心深紫，白字清楚 */
+:root[data-theme-style='noct-os'] .app-badge {
+  background: linear-gradient(180deg, #7c68b8, #58448f);
+  color: #fff;
+  border: 1px solid var(--g-focus);
+  box-shadow: 0 2px 6px rgba(26, 18, 44, 0.4);
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ---------- 纪念日：自己的玫瑰雾底色，不跟别的 App 共用同一块烟雾玻璃 ---------- */
+:root[data-theme-style='noct-os'] .calendar-app {
+  --cal-accent: #e5c8df;
+  --cal-accent-soft: rgba(229, 200, 223, 0.2);
+  --cal-tint-top: rgba(216, 195, 238, 0.12);
+  --cal-tint-mid: rgba(216, 195, 238, 0.045);
+  --cal-card-bg: rgba(54, 46, 70, 0.36);
+  --cal-card-border: rgba(235, 226, 246, 0.18);
+  --cal-dot: #e5c8df;
+  --cal-today-bg: #efe9f2;
+  --cal-today-fg: #4a3340;
+  --cal-weekend: #f0a3b1;
+  --cal-track: rgba(255, 255, 255, 0.16);
+}
+
+/* 卡片走烟雾玻璃同款质感：白色斜向渐变 + 细边 + 内外高光 */
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero,
+:root[data-theme-style='noct-os'] .calendar-app .cal-card,
+:root[data-theme-style='noct-os'] .calendar-app .cal-row {
+  border-color: var(--cal-card-border);
+  border-radius: 13px;
+  background-image:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.13), transparent 58%),
+    radial-gradient(ellipse at 100% 100%, rgba(226, 205, 246, 0.08), transparent 58%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.025) 52%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 9px 22px rgba(18, 12, 32, 0.24);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero {
+  border-radius: 14px;
+  background-color: rgba(54, 46, 70, 0.48);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero-label,
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero-since,
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero-sub,
+:root[data-theme-style='noct-os'] .calendar-app .cal-weekdays span {
+  color: rgba(242, 238, 243, 0.78);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero-num {
+  font-family: ui-serif, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'SimSun', serif;
+  font-weight: 500;
+  text-shadow: 0 2px 12px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero-heart {
+  filter: drop-shadow(0 0 7px rgba(229, 200, 223, 0.3));
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-hero-next {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-bar {
+  box-shadow: inset 0 1px 2px rgba(22, 16, 36, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-bar-fill {
+  background: linear-gradient(90deg, #d6c1e6, #efd5e6);
+  box-shadow: 0 0 8px rgba(229, 200, 223, 0.28);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-nav button {
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.035)),
+    rgba(54, 46, 70, 0.24);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-nav button:active {
+  background-color: rgba(132, 120, 160, 0.42);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-weekdays span.is-weekend,
+:root[data-theme-style='noct-os'] .calendar-app .cal-cell.is-weekend .cal-cell-num {
+  color: #edc3d4;
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-cell.is-today .cal-cell-num {
+  box-shadow: 0 3px 10px rgba(24, 17, 38, 0.24);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-cell.is-selected:not(.is-today) .cal-cell-num {
+  background: rgba(229, 200, 223, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-day-note {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-day-note-item {
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04)),
+    rgba(132, 120, 160, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-list-head {
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-list-count,
+:root[data-theme-style='noct-os'] .calendar-app .cal-empty {
+  color: var(--player-dim);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row {
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row:active {
+  background-color: rgba(132, 120, 160, 0.42);
+  transform: scale(0.99);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row-left {
+  color: #f5eaf5;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04)),
+    rgba(132, 120, 160, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row-left.is-past {
+  color: var(--player-dim);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row.is-today .cal-row-left {
+  color: #4a3340;
+  background: linear-gradient(180deg, #f3eaf3, #dfcfe5);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row-tag {
+  color: #f5eaf5;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row-del {
+  color: var(--player-text);
+  opacity: 0.72;
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-form .field input:not([type]),
+:root[data-theme-style='noct-os'] .calendar-app .cal-form .field input[type='date'] {
+  color: var(--player-text);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-row:active {
+  background-color: var(--panel-sunken);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-form .field input[type='date'] {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--g-rim);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-switch {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--g-rim);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-switch-knob {
+  background: rgba(242, 238, 243, 0.85);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-switch.is-on {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.24));
+  border-color: var(--g-rim-strong);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-switch.is-on .cal-switch-knob {
+  background: var(--g-ink);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-form .field input:not([type])::placeholder {
+  color: rgba(228, 221, 236, 0.66);
+}
+
+:root[data-theme-style='noct-os'] .calendar-app .cal-form-save {
+  padding: 9px 14px;
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.05)),
+    rgba(132, 120, 160, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 5px 12px rgba(18, 12, 32, 0.18);
+}
+
+/* ---------- 聊天：和桌面小组件同一套烟紫玻璃 ---------- */
+:root[data-theme-style='noct-os'] .chat-peer {
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(235, 226, 246, 0.18);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.12), transparent 56%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.08)),
+    rgba(54, 46, 70, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .peer-back,
+:root[data-theme-style='noct-os'] .peer-action {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .peer-avatar {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06)),
+    rgba(100, 87, 124, 0.4);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .chat-scroll {
+  padding: 8px 12px 0;
+}
+
+:root[data-theme-style='noct-os'] .message-list {
+  padding: 14px 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 48%),
+    rgba(47, 40, 61, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme-style='noct-os'] .day-divider {
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(246, 241, 250, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .bubble-theirs,
+:root[data-theme-style='noct-os'] .bubble-mine {
+  color: var(--player-text);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 5px 14px rgba(25, 19, 38, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .bubble-theirs {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06)),
+    rgba(67, 58, 83, 0.64);
+}
+
+:root[data-theme-style='noct-os'] .bubble-mine {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08)),
+    rgba(151, 132, 180, 0.58);
+}
+
+:root[data-theme-style='noct-os'] .bubble.typing span {
+  background: #f2eef3;
+}
+
+:root[data-theme-style='noct-os'] .chat-whisper {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme-style='noct-os'] .chip {
+  border-color: rgba(255, 255, 255, 0.15);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04)),
+    rgba(58, 51, 74, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(25, 19, 38, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .chip:active,
+:root[data-theme-style='noct-os'] .peer-back:active,
+:root[data-theme-style='noct-os'] .peer-action:active {
+  background-color: rgba(221, 214, 228, 0.22);
+}
+
+:root[data-theme-style='noct-os'] .composer {
+  margin: 8px 16px 8px;
+  padding: 8px;
+  border: 1px solid rgba(235, 226, 246, 0.16);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025) 60%),
+    rgba(54, 46, 70, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 -6px 20px rgba(18, 12, 32, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .composer-input-row input,
+:root[data-theme-style='noct-os'] .send-btn {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .composer-input-row input {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .composer-input-row input:focus {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+:root[data-theme-style='noct-os'] .send-btn {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04)),
+    #8478a0;
+}
+
+:root[data-theme-style='noct-os'] .chat-screen .home-indicator::after {
+  background: #f2eef3;
+  opacity: 0.9;
+}
+
+/* ---------- 通透玻璃变体：复用 NOCT OS 结构，减轻面板遮罩 ---------- */
+:root[data-theme='noct-glass'] .app-shell::before {
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(244, 230, 255, 0.12), transparent 46%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 38%),
+    var(--g-pane-night);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(1.06);
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)) brightness(1.06);
+}
+
+:root[data-theme='noct-glass'] .app-shell:has(.app-body) {
+  --bg: rgba(42, 36, 56, 0.28);
+  --panel: var(--g-smoke);
+  --panel-alt: rgba(255, 255, 255, 0.055);
+  --panel-sunken: rgba(255, 255, 255, 0.11);
+  --border: var(--g-rim);
+  --border-soft: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.14);
+}
+
+/* 小组件：清透玻璃。低模糊让壁纸纹理透过来，靠高光/折射而不是磨砂遮罩成形。 */
+:root[data-theme='noct-glass'] .home-scroll .window {
+  background-color: rgba(54, 46, 70, 0.07);
+  background-image:
+    /* 左上镜面高光 */
+    radial-gradient(ellipse 88px 62px at 0 0, rgba(255, 255, 255, 0.13), transparent 76%),
+    /* 右下折射亮边 */
+    radial-gradient(ellipse 76px 54px at 100% 100%, rgba(255, 255, 255, 0.07), transparent 78%),
+    /* 斜向玻璃反光 */
+    linear-gradient(
+      132deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(255, 255, 255, 0.012) 68%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset -1px 0 0 rgba(255, 255, 255, 0.02),
+    inset 0 -18px 26px -22px rgba(30, 22, 48, 0.34),
+    0 12px 26px rgba(18, 12, 32, 0.2);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.03);
+  backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.03);
+}
+
+/* 玻璃边缘的锐利亮线：只描 1px，不扩散成雾面 */
+:root[data-theme='noct-glass'] .home-scroll .window::before {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.11) 16%,
+      rgba(255, 255, 255, 0.015) 38%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(255, 255, 255, 0.04) 82%,
+      rgba(255, 255, 255, 0.15) 100%
+    );
+  filter: none;
+}
+
+/* App 图标：近乎全透明的玻璃片，壁纸清晰可见 */
+:root[data-theme='noct-glass'] .home-app-grid .app-icon-tile {
+  background-color: rgba(255, 255, 255, 0.045);
+  background-image:
+    radial-gradient(ellipse 60% 46% at 12% 6%, rgba(255, 255, 255, 0.18), transparent 72%),
+    radial-gradient(ellipse 52% 40% at 92% 96%, rgba(255, 255, 255, 0.05), transparent 74%),
+    linear-gradient(
+      138deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.012) 34%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(255, 255, 255, 0.03),
+    inset 0 -12px 18px -14px rgba(28, 20, 44, 0.4),
+    0 8px 18px rgba(24, 18, 36, 0.22);
+  -webkit-backdrop-filter: blur(0.8px) saturate(1.35) brightness(1.04);
+  backdrop-filter: blur(0.8px) saturate(1.35) brightness(1.04);
+}
+
+:root[data-theme='noct-glass'] .home-app-grid .app-icon-tile svg {
+  filter: drop-shadow(0 1px 1px rgba(30, 22, 46, 0.55));
+}
+
+:root[data-theme='noct-glass'] .home-app-grid .app-icon:active .app-icon-tile {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+:root[data-theme='noct-glass'] :is(
+  .settings-group,
+  .settings-section-card,
+  .note-card,
+  .note-detail,
+  .mail-card,
+  .mail-detail,
+  .mail-reply,
+  .cal-hero,
+  .cal-card,
+  .cal-row,
+  .chat-peer,
+  .composer,
+  .message-list,
+  .chip,
+  .peer-avatar,
+  .book-shelf-item,
+  .book-note-card
+) {
+  border-color: rgba(255, 255, 255, 0.23);
+  background-color: rgba(66, 57, 82, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 20px rgba(18, 12, 32, 0.15);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card.unread {
+  background-color: rgba(132, 120, 160, 0.19);
+  border-color: rgba(225, 207, 240, 0.42);
+}
+
+:root[data-theme='noct-glass'] .notes-app .note-card.memo-card {
+  background-color: rgba(82, 69, 100, 0.25);
+}
+
+:root[data-theme='noct-glass'] .notes-app .note-editor,
+:root[data-theme='noct-glass'] .mail-app .mail-compose {
+  background-color: rgba(54, 46, 70, 0.17);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme='noct-glass'] .calendar-app {
+  --cal-accent: #dfc7ec;
+  --cal-accent-soft: rgba(223, 199, 236, 0.2);
+  --cal-tint-top: rgba(216, 195, 238, 0.08);
+  --cal-tint-mid: rgba(216, 195, 238, 0.03);
+  --cal-card-bg: rgba(54, 46, 70, 0.17);
+  --cal-card-border: rgba(255, 255, 255, 0.2);
+  --cal-dot: #dfc7ec;
+  --cal-track: rgba(255, 255, 255, 0.13);
+}
+
+:root[data-theme='noct-glass'] .bubble-theirs {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.07)),
+    rgba(67, 58, 83, 0.34);
+}
+
+:root[data-theme='noct-glass'] .bubble-mine {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1)),
+    rgba(151, 132, 180, 0.33);
+}
+
+/* ==========================================================================
+   兜底
+   ========================================================================== */
+
+/* 系统开了"降低透明度"：玻璃变得更实一点，字更好读 */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme-style='noct-os'] .app-shell::before {
+    background: rgba(66, 59, 82, 0.95);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-theme-style='noct-os'] .home-scroll .window {
+    background-color: rgba(70, 63, 86, 0.9);
+  }
+  :root[data-theme-style='noct-os'] .chat-peer,
+  :root[data-theme-style='noct-os'] .composer {
+    background: rgba(54, 46, 70, 0.94);
+  }
+  :root[data-theme-style='noct-os'] .bubble-theirs {
+    background: rgba(67, 58, 83, 0.96);
+  }
+  :root[data-theme-style='noct-os'] .bubble-mine {
+    background: rgba(115, 98, 143, 0.96);
+  }
+}
+
+/* 不支持 backdrop-filter 的老浏览器：直接加深底色，别让文字糊在壁纸上 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme-style='noct-os'] .app-shell::before {
+    background: rgba(66, 59, 82, 0.94);
+  }
+  :root[data-theme-style='noct-os'] .home-scroll .window {
+    background-color: rgba(70, 63, 86, 0.86);
+  }
+  :root[data-theme-style='noct-os'] .chat-peer,
+  :root[data-theme-style='noct-os'] .composer {
+    background-color: rgba(54, 46, 70, 0.88);
+  }
+  :root[data-theme-style='noct-os'] .bubble-theirs {
+    background-color: rgba(67, 58, 83, 0.92);
+  }
+  :root[data-theme-style='noct-os'] .bubble-mine {
+    background-color: rgba(115, 98, 143, 0.92);
+  }
+}
+
+
+/* ==========================================================================
+   通透玻璃：所有内置 App 共用首页壁纸
+   应用底板不再铺第二层雾面，壁纸原样透上来；玻璃感只由各 App 自己的
+   卡片 / 气泡 / 输入框提供（细亮边 + 极淡底色 + 轻微模糊）。
+   ========================================================================== */
+
+:root[data-theme='noct-glass'] .app-shell::before {
+  background: var(--g-pane-app, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 打开 App 时桌面本体仍然糊掉，避免小组件文字鬼影 */
+:root[data-theme='noct-glass'] .phone-screen:has(.app-shell) .home-content {
+  filter: blur(22px) saturate(1.15);
+}
+
+/* 应用内文字统一走浅色，压在壁纸上也读得清 */
+:root[data-theme='noct-glass'] .app-shell {
+  color: var(--player-text);
+}
+
+/* ---------- 聊天 ---------- */
+:root[data-theme='noct-glass'] .chat-screen {
+  background: transparent;
+}
+
+:root[data-theme='noct-glass'] .chat-peer {
+  margin: 8px 12px 0;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 70% 90% at 0 0, rgba(255, 255, 255, 0.14), transparent 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.05)),
+    rgba(58, 50, 76, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 24px rgba(18, 12, 32, 0.18);
+  -webkit-backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+  backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+}
+
+:root[data-theme='noct-glass'] .peer-back,
+:root[data-theme='noct-glass'] .peer-action {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .peer-back:active,
+:root[data-theme='noct-glass'] .peer-action:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .peer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04)),
+    rgba(100, 87, 124, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 12px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme='noct-glass'] .peer-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+:root[data-theme='noct-glass'] .peer-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(22, 16, 34, 0.5);
+}
+
+:root[data-theme='noct-glass'] .peer-status {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(232, 226, 240, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-theme='noct-glass'] .peer-status .peer-dot {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+  margin-top: -1px;
+}
+
+:root[data-theme='noct-glass'] .peer-dot {
+  width: 5px;
+  height: 5px;
+  background: #8fd6a8;
+  box-shadow: 0 0 6px rgba(143, 214, 168, 0.7);
+}
+
+/* 消息区：一整块清透玻璃，壁纸从里面透出来 */
+:root[data-theme='noct-glass'] .chat-scroll {
+  padding: 8px 12px 0;
+}
+
+:root[data-theme='noct-glass'] .message-list {
+  padding: 14px 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 46%, rgba(255, 255, 255, 0.03)),
+    rgba(48, 41, 64, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(18, 12, 32, 0.14);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+/* 日期分隔：两侧发丝线 + 中间的字 */
+:root[data-theme='noct-glass'] .day-divider {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(232, 226, 240, 0.62);
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.5);
+}
+
+:root[data-theme='noct-glass'] .day-divider::before,
+:root[data-theme='noct-glass'] .day-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+}
+
+/* 气泡：真正的玻璃片 */
+:root[data-theme='noct-glass'] .bubble-theirs,
+:root[data-theme='noct-glass'] .bubble-mine {
+  padding: 10px 14px;
+  border-radius: 14px;
+  color: var(--player-text);
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.45);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.04);
+  backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.04);
+}
+
+:root[data-theme='noct-glass'] .bubble-theirs {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top-left-radius: 6px;
+  background:
+    radial-gradient(ellipse 80% 70% at 0 0, rgba(255, 255, 255, 0.16), transparent 72%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.05)),
+    rgba(62, 53, 80, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 6px 16px rgba(18, 12, 32, 0.14);
+}
+
+:root[data-theme='noct-glass'] .bubble-mine {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-top-right-radius: 6px;
+  background:
+    radial-gradient(ellipse 80% 70% at 100% 0, rgba(255, 255, 255, 0.2), transparent 72%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0.07)),
+    rgba(126, 108, 158, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 6px 16px rgba(18, 12, 32, 0.16);
+}
+
+:root[data-theme='noct-glass'] .bubble-meta {
+  color: rgba(232, 226, 240, 0.6);
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.5);
+}
+
+:root[data-theme='noct-glass'] .bubble.typing {
+  background: rgba(62, 53, 80, 0.2);
+}
+
+:root[data-theme='noct-glass'] .bubble.typing span {
+  background: rgba(246, 241, 250, 0.85);
+}
+
+/* 快捷短语 + 输入区 */
+:root[data-theme='noct-glass'] .chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(58, 51, 74, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+:root[data-theme='noct-glass'] .chip:active {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .composer {
+  margin: 8px 16px 8px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.05)),
+    rgba(54, 46, 70, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 -8px 22px rgba(18, 12, 32, 0.14);
+  -webkit-backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+  backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+}
+
+:root[data-theme='noct-glass'] .composer-input-row input {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .composer-input-row input::placeholder {
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme='noct-glass'] .composer-input-row input:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .composer-emoji {
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme='noct-glass'] .send-btn {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03)),
+    rgba(132, 120, 160, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme='noct-glass'] .chat-whisper {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(232, 226, 240, 0.62);
+}
+
+/* ---------- 邮件 ---------- */
+:root[data-theme='noct-glass'] .mail-app .app-toolbar {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 70% 90% at 0 0, rgba(255, 255, 255, 0.12), transparent 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015) 60%, rgba(255, 255, 255, 0.04)),
+    rgba(58, 50, 76, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 8px 20px rgba(18, 12, 32, 0.16);
+  -webkit-backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+  backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+}
+
+:root[data-theme='noct-glass'] .mail-app .app-toolbar-title {
+  justify-self: center;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--player-text);
+  text-shadow: 0 1px 3px rgba(22, 16, 34, 0.5);
+}
+
+:root[data-theme='noct-glass'] .mail-app .app-toolbar-btn,
+:root[data-theme='noct-glass'] .mail-compose-icon {
+  color: var(--player-text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)),
+    rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .mail-app .app-toolbar-btn:active,
+:root[data-theme='noct-glass'] .mail-compose-icon:active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* 文件夹：圆角胶囊分段控件 */
+:root[data-theme='noct-glass'] .mail-app .mail-folders {
+  display: flex;
+  gap: 0;
+  margin: 0 0 10px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)),
+    rgba(58, 50, 76, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(2px) saturate(1.3);
+  backdrop-filter: blur(2px) saturate(1.3);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-folder {
+  flex: 1;
+  min-height: 34px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: rgba(232, 226, 240, 0.66);
+  background: transparent;
+  box-shadow: none;
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.4);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-folder + .mail-folder {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-folder.active {
+  color: var(--player-text);
+  border-left-color: transparent;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)),
+    rgba(132, 120, 160, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 4px 12px rgba(18, 12, 32, 0.14);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-folder-count {
+  display: none;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-inbox-toolbar {
+  min-height: 34px;
+  padding: 0 4px 6px;
+  font-size: 12px;
+  color: rgba(232, 226, 240, 0.62);
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.45);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-hint {
+  border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(232, 226, 240, 0.66);
+  box-shadow: none;
+}
+
+/* 列表：一整块玻璃，行与行之间只留发丝线 */
+:root[data-theme='noct-glass'] .mail-app .mail-list-app {
+  gap: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 46%, rgba(255, 255, 255, 0.03)),
+    rgba(48, 41, 64, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(18, 12, 32, 0.14);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px 13px 22px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  background: none;
+  background-color: transparent;
+  box-shadow: none;
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.45);
+  transition: background-color 0.16s ease;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card:active {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: none;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card.unread {
+  border-left: 0;
+  border-color: rgba(255, 255, 255, 0.09);
+  background-color: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+
+/* 发件人首字母：一圈淡玻璃 */
+:root[data-theme='noct-glass'] .mail-card-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
+    rgba(120, 108, 142, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: rgba(246, 241, 250, 0.92);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card-top {
+  min-height: 0;
+  gap: 10px;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card-sender {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(246, 241, 250, 0.9);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card.unread .mail-card-sender {
+  font-weight: 600;
+  color: #fff;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card-time {
+  font-size: 11px;
+  color: rgba(232, 226, 240, 0.55);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card-title {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card.unread .mail-card-title {
+  font-weight: 600;
+  color: #fff;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card-preview {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(232, 226, 240, 0.6);
+}
+
+/* 未读小圆点：贴在头像左侧 */
+:root[data-theme='noct-glass'] .mail-card-dot {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: #f2eef3;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-card.unread .mail-card-avatar {
+  margin-left: 0;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-empty {
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-empty-icon {
+  color: rgba(246, 241, 250, 0.8);
+}
+
+/* 正文 */
+:root[data-theme='noct-glass'] .mail-app .mail-detail {
+  padding: 18px 15px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 46%, rgba(255, 255, 255, 0.035)),
+    rgba(48, 41, 64, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 26px rgba(18, 12, 32, 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-detail-title {
+  font-size: 21px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(22, 16, 34, 0.5);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-sender {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-sender-name {
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-sender-address,
+:root[data-theme='noct-glass'] .mail-app .mail-detail-meta {
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-detail-body {
+  color: rgba(246, 241, 250, 0.94);
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.4);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-thread {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)),
+    rgba(58, 50, 76, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply.mine {
+  border-color: rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)),
+    rgba(132, 120, 160, 0.12);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply-box {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply-actions .app-toolbar-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 13px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)),
+    rgba(58, 50, 76, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply-actions .app-toolbar-btn:disabled {
+  opacity: 0.4;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply-input {
+  color: var(--player-text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply-input::placeholder {
+  color: rgba(232, 226, 240, 0.55);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply-input:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-reply-caption {
+  color: rgba(232, 226, 240, 0.62);
+}
+
+/* 写信 */
+:root[data-theme='noct-glass'] .mail-app .mail-compose {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 46%, rgba(255, 255, 255, 0.035)),
+    rgba(48, 41, 64, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 26px rgba(18, 12, 32, 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-compose-row {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-compose-row input,
+:root[data-theme='noct-glass'] .mail-app .mail-compose-body {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-compose-row input::placeholder,
+:root[data-theme='noct-glass'] .mail-app .mail-compose-body::placeholder {
+  color: rgba(232, 226, 240, 0.5);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-compose-footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+  color: rgba(232, 226, 240, 0.62);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-send-btn {
+  color: var(--player-text);
+  font-weight: 600;
+}
+
+/* ---------- 相册 ---------- */
+:root[data-theme='noct-glass'] .photos-app .app-toolbar,
+:root[data-theme='noct-glass'] .journal-app > .app-toolbar {
+  margin: 0 0 2px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(58, 50, 76, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+:root[data-theme='noct-glass'] .photos-app .app-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-height: 180px;
+  justify-content: center;
+  text-align: center;
+  margin: 4px 0 0;
+  padding: 24px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, 0.1), transparent 70%),
+    rgba(58, 50, 76, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.2);
+  backdrop-filter: blur(1.5px) saturate(1.2);
+}
+
+:root[data-theme='noct-glass'] .photos-app .app-empty p {
+  margin: 0;
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme='noct-glass'] .photos-app .app-empty .app-empty-sub {
+  margin-top: 5px;
+  color: rgba(232, 226, 240, 0.68);
+}
+
+:root[data-theme='noct-glass'] .photos-app .photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+:root[data-theme='noct-glass'] .photos-app .photo-cell {
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)),
+    rgba(58, 50, 76, 0.12);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.2);
+  backdrop-filter: blur(1.5px) saturate(1.2);
+}
+
+:root[data-theme='noct-glass'] .photos-app .photo-cell img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+:root[data-theme='noct-glass'] .photos-app .photo-caption {
+  color: rgba(246, 241, 250, 0.84);
+}
+
+/* ---------- 日记 ---------- */
+:root[data-theme='noct-glass'] .journal-app .journal-card {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.015)),
+    rgba(58, 50, 76, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.2);
+  backdrop-filter: blur(1.5px) saturate(1.2);
+}
+
+:root[data-theme='noct-glass'] .journal-app .journal-detail {
+  margin: 0 2px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(58, 50, 76, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.2);
+  backdrop-filter: blur(1.5px) saturate(1.2);
+}
+
+/* ---------- 设置 ---------- */
+:root[data-theme='noct-glass'] .settings-app .settings-group,
+:root[data-theme='noct-glass'] .settings-app .settings-section-card,
+:root[data-theme='noct-glass'] .settings-app .theme-item {
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(58, 50, 76, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.2);
+  backdrop-filter: blur(1.5px) saturate(1.2);
+}
+
+:root[data-theme='noct-glass'] .settings-app .theme-item-active {
+  border-color: rgba(226, 211, 255, 0.42);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
+    rgba(103, 84, 132, 0.24);
+}
+
+/* ==========================================================================
+   邮箱 / 设置：对齐聊天界面的玻璃语言
+   · 顶栏 = .chat-peer（细亮边 + 内高光 + 低透明度烟紫底）
+   · 内容区 = .message-list（一整块玻璃，行与行之间只留发丝线）
+   · 输入区 = .composer（内收浮动圆角卡片）
+   · 按钮 = .chip（胶囊）
+   ========================================================================== */
+
+/* ---------- 顶栏 ---------- */
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar,
+:root[data-theme-style='noct-os'] .settings-app .app-toolbar {
+  margin: 8px 12px 0;
+  padding: 8px 10px;
+  min-height: 50px;
+  border: 1px solid rgba(235, 226, 246, 0.18);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 0 0, rgba(246, 236, 255, 0.12), transparent 56%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.08)),
+    rgba(54, 46, 70, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 20px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-title,
+:root[data-theme-style='noct-os'] .settings-app .app-toolbar-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-btn,
+:root[data-theme-style='noct-os'] .mail-compose-icon,
+:root[data-theme-style='noct-os'] .settings-app .app-toolbar-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04)),
+    rgba(58, 51, 74, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(25, 19, 38, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .mail-compose-icon {
+  width: 34px;
+  padding: 0;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-btn.danger,
+:root[data-theme-style='noct-os'] .settings-app .app-toolbar-btn.danger {
+  color: #f0a3b1;
+  border-color: rgba(240, 163, 177, 0.42);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar-btn:active,
+:root[data-theme-style='noct-os'] .mail-compose-icon:active,
+:root[data-theme-style='noct-os'] .settings-app .app-toolbar-btn:active {
+  background-color: rgba(221, 214, 228, 0.22);
+}
+
+/* ---------- 文件夹：胶囊分段 ---------- */
+:root[data-theme-style='noct-os'] .mail-app .mail-folders {
+  margin: 8px 12px 0;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+    rgba(47, 40, 61, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-folder {
+  min-height: 34px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: rgba(242, 238, 243, 0.72);
+  background: transparent;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-folder.active {
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)),
+    rgba(132, 120, 160, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(25, 19, 38, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-folder-count {
+  color: rgba(242, 238, 243, 0.55);
+}
+
+/* ---------- 列表：一整块玻璃 ---------- */
+:root[data-theme-style='noct-os'] .mail-app .mail-list-app {
+  margin: 8px 12px 0;
+  padding: 0;
+  gap: 0;
+  overflow-x: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 48%),
+    rgba(47, 40, 61, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px 13px 22px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  background: none;
+  background-color: transparent;
+  box-shadow: none;
+  transition: background-color 0.16s ease;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card:active {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card.unread {
+  border-left: 0;
+  border-color: rgba(255, 255, 255, 0.09);
+  background-color: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-top {
+  min-height: 0;
+  gap: 10px;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-sender {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(246, 241, 250, 0.9);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card.unread .mail-card-sender {
+  font-weight: 600;
+  color: #fff;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-time {
+  font-size: 11px;
+  color: rgba(232, 226, 240, 0.55);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-title {
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card.unread .mail-card-title {
+  font-weight: 600;
+  color: #fff;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-preview {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
+    rgba(120, 108, 142, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: rgba(246, 241, 250, 0.92);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card-dot {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 999px;
+  background: #f2eef3;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-card.unread .mail-card-avatar {
+  margin-left: 0;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-inbox-toolbar {
+  min-height: 34px;
+  padding: 0 4px 6px;
+  font-size: 12px;
+  color: rgba(232, 226, 240, 0.62);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-hint {
+  border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(232, 226, 240, 0.66);
+  box-shadow: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-empty {
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-empty-icon {
+  color: rgba(246, 241, 250, 0.8);
+}
+
+/* ---------- 正文 / 写信：同款玻璃容器 ---------- */
+:root[data-theme-style='noct-os'] .mail-app .mail-detail,
+:root[data-theme-style='noct-os'] .mail-app .mail-compose {
+  margin: 8px 12px 0;
+  padding: 18px 15px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 48%),
+    rgba(47, 40, 61, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose {
+  padding: 6px 14px 0;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-detail-title {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-sender {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-sender-name {
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-sender-address,
+:root[data-theme-style='noct-os'] .mail-app .mail-detail-meta {
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-detail-body {
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-thread {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)),
+    rgba(58, 50, 76, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply.mine {
+  border-color: rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)),
+    rgba(132, 120, 160, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-box {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-caption {
+  color: rgba(232, 226, 240, 0.62);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-input {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-input::placeholder {
+  color: rgba(232, 226, 240, 0.55);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-input:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-actions .app-toolbar-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 13px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04)),
+    rgba(58, 51, 74, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(25, 19, 38, 0.12);
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-reply-actions .app-toolbar-btn:disabled {
+  opacity: 0.4;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-row {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-row input,
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-body {
+  color: var(--player-text);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-row input::placeholder,
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-body::placeholder {
+  color: rgba(232, 226, 240, 0.5);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-compose-footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+  color: rgba(232, 226, 240, 0.62);
+}
+
+:root[data-theme-style='noct-os'] .mail-app .mail-send-btn {
+  color: var(--player-text);
+  font-weight: 600;
+}
+
+/* ---------- 设置 ---------- */
+:root[data-theme-style='noct-os'] .settings-app {
+  gap: 10px;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-overview {
+  gap: 8px;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-overview-intro {
+  margin: 0 4px;
+  font-size: 12px;
+  color: rgba(232, 226, 240, 0.62);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-list {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 48%),
+    rgba(47, 40, 61, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-card {
+  padding: 13px 14px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  background: none;
+  background-color: transparent;
+  box-shadow: none;
+  transition: background-color 0.16s ease;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-card:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-card:active {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-description {
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-arrow {
+  color: rgba(232, 226, 240, 0.5);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-page-back {
+  align-self: flex-start;
+  margin: 0 12px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: rgba(232, 226, 240, 0.78);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-page-back:active {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-group {
+  margin: 0 12px;
+  padding: 14px;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.035), transparent 48%),
+    rgba(47, 40, 61, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(232, 226, 240, 0.62);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-hint {
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  color: rgba(232, 226, 240, 0.58);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .field {
+  gap: 6px;
+  font-size: 12.5px;
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .field input[type='text'],
+:root[data-theme-style='noct-os'] .settings-app .field input[type='password'],
+:root[data-theme-style='noct-os'] .settings-app .field input[type='number'],
+:root[data-theme-style='noct-os'] .settings-app .field input:not([type]),
+:root[data-theme-style='noct-os'] .settings-app .field textarea {
+  padding: 10px 14px;
+  font-size: 15px;
+  color: var(--player-text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .field input:focus,
+:root[data-theme-style='noct-os'] .settings-app .field textarea:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .field input[type='color'] {
+  width: 56px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .field input[type='checkbox'] {
+  accent-color: var(--player-bar-fill);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .ghost-btn,
+:root[data-theme-style='noct-os'] .settings-app .primary-btn,
+:root[data-theme-style='noct-os'] .settings-app .danger-btn,
+:root[data-theme-style='noct-os'] .settings-app .settings-actions button,
+:root[data-theme-style='noct-os'] .settings-app .char-avatar-actions button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--player-text);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04)),
+    rgba(58, 51, 74, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(25, 19, 38, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .primary-btn {
+  border-color: rgba(255, 255, 255, 0.2);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04)),
+    #8478a0;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .danger-btn {
+  color: #f0a3b1;
+  border-color: rgba(240, 163, 177, 0.42);
+  background: rgba(240, 163, 177, 0.08);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .ghost-btn:active,
+:root[data-theme-style='noct-os'] .settings-app .settings-actions button:active,
+:root[data-theme-style='noct-os'] .settings-app .char-avatar-actions button:active {
+  background-color: rgba(221, 214, 228, 0.22);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-actions {
+  gap: 8px;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-actions button {
+  flex: 1;
+  padding: 0 12px;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .theme-list {
+  gap: 8px;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .theme-item {
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  font-size: 13px;
+  color: rgba(246, 241, 250, 0.9);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+    rgba(58, 51, 74, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .theme-item-active {
+  border-color: rgba(226, 211, 255, 0.42);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
+    rgba(103, 84, 132, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .theme-swatch {
+  height: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .char-avatar-preview {
+  width: 60px;
+  height: 60px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .memory-list {
+  gap: 0;
+  margin-top: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: rgba(47, 40, 61, 0.12);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .memory-item {
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  background: none;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .memory-item:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .memory-tag {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .memory-text {
+  font-size: 13.5px;
+  color: rgba(246, 241, 250, 0.92);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .memory-del {
+  color: #f0a3b1;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .schedule-list li {
+  border-left-color: rgba(255, 255, 255, 0.14);
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .schedule-list li.busy {
+  border-left-color: var(--player-bar-fill);
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .action-log-item {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .action-log-trace {
+  color: rgba(246, 241, 250, 0.92);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .action-log-detail,
+:root[data-theme-style='noct-os'] .settings-app .action-log-time {
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme-style='noct-os'] .settings-app .config-status {
+  font-size: 12px;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .config-status-ok {
+  color: #a8e0bd;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .config-status-err {
+  color: #f0a3b1;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .config-status-busy {
+  color: rgba(232, 226, 240, 0.62);
+}
+
+/* ---------- 通透玻璃变体：同样的结构，再薄一层 ---------- */
+:root[data-theme='noct-glass'] .mail-app .app-toolbar,
+:root[data-theme='noct-glass'] .settings-app .app-toolbar {
+  margin: 8px 12px 0;
+  padding: 9px 10px;
+  min-height: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 70% 90% at 0 0, rgba(255, 255, 255, 0.14), transparent 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.05)),
+    rgba(58, 50, 76, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 24px rgba(18, 12, 32, 0.18);
+  -webkit-backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+  backdrop-filter: blur(2px) saturate(1.3) brightness(1.04);
+}
+
+:root[data-theme='noct-glass'] .mail-app .app-toolbar-title,
+:root[data-theme='noct-glass'] .settings-app .app-toolbar-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(22, 16, 34, 0.5);
+}
+
+:root[data-theme='noct-glass'] .mail-app .app-toolbar-btn,
+:root[data-theme='noct-glass'] .mail-compose-icon,
+:root[data-theme='noct-glass'] .settings-app .app-toolbar-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--player-text);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(58, 51, 74, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .mail-compose-icon {
+  width: 34px;
+  padding: 0;
+}
+
+:root[data-theme='noct-glass'] .mail-app .app-toolbar-btn.danger,
+:root[data-theme='noct-glass'] .settings-app .app-toolbar-btn.danger {
+  color: #f0a3b1;
+  border-color: rgba(240, 163, 177, 0.38);
+}
+
+:root[data-theme='noct-glass'] .mail-app .app-toolbar-btn:active,
+:root[data-theme='noct-glass'] .mail-compose-icon:active,
+:root[data-theme='noct-glass'] .settings-app .app-toolbar-btn:active {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-folders {
+  margin: 8px 12px 0;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)),
+    rgba(58, 50, 76, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-folder {
+  min-height: 34px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: rgba(232, 226, 240, 0.66);
+  background: transparent;
+  box-shadow: none;
+  text-shadow: 0 1px 2px rgba(22, 16, 34, 0.4);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-folder.active {
+  color: var(--player-text);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)),
+    rgba(132, 120, 160, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 4px 12px rgba(18, 12, 32, 0.14);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-list-app {
+  margin: 8px 12px 0;
+  padding: 0;
+  gap: 0;
+  overflow-x: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 46%, rgba(255, 255, 255, 0.03)),
+    rgba(48, 41, 64, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(18, 12, 32, 0.14);
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-detail,
+:root[data-theme='noct-glass'] .mail-app .mail-compose {
+  margin: 8px 12px 0;
+  border-radius: 18px;
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-section-list {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 46%, rgba(255, 255, 255, 0.03)),
+    rgba(48, 41, 64, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(18, 12, 32, 0.14);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-section-card {
+  padding: 13px 14px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  background: none;
+  background-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-section-card:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-section-card:active {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-section-description {
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-section-arrow {
+  color: rgba(232, 226, 240, 0.5);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-page-back {
+  align-self: flex-start;
+  margin: 0 12px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: rgba(232, 226, 240, 0.78);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-page-back:active {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-group {
+  margin: 0 12px;
+  padding: 14px;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 46%, rgba(255, 255, 255, 0.03)),
+    rgba(48, 41, 64, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(18, 12, 32, 0.14);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(232, 226, 240, 0.62);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-hint {
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  color: rgba(232, 226, 240, 0.58);
+}
+
+:root[data-theme='noct-glass'] .settings-app .field {
+  gap: 6px;
+  font-size: 12.5px;
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme='noct-glass'] .settings-app .field input[type='text'],
+:root[data-theme='noct-glass'] .settings-app .field input[type='password'],
+:root[data-theme='noct-glass'] .settings-app .field input[type='number'],
+:root[data-theme='noct-glass'] .settings-app .field input:not([type]),
+:root[data-theme='noct-glass'] .settings-app .field textarea {
+  padding: 10px 14px;
+  font-size: 15px;
+  color: var(--player-text);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .settings-app .field input:focus,
+:root[data-theme='noct-glass'] .settings-app .field textarea:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .settings-app .field input[type='color'] {
+  width: 56px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme='noct-glass'] .settings-app .ghost-btn,
+:root[data-theme='noct-glass'] .settings-app .primary-btn,
+:root[data-theme='noct-glass'] .settings-app .danger-btn,
+:root[data-theme='noct-glass'] .settings-app .settings-actions button,
+:root[data-theme='noct-glass'] .settings-app .char-avatar-actions button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--player-text);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(58, 51, 74, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .settings-app .primary-btn {
+  border-color: rgba(255, 255, 255, 0.2);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03)),
+    rgba(132, 120, 160, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme='noct-glass'] .settings-app .danger-btn {
+  color: #f0a3b1;
+  border-color: rgba(240, 163, 177, 0.38);
+  background: rgba(240, 163, 177, 0.06);
+}
+
+:root[data-theme='noct-glass'] .settings-app .ghost-btn:active,
+:root[data-theme='noct-glass'] .settings-app .settings-actions button:active,
+:root[data-theme='noct-glass'] .settings-app .char-avatar-actions button:active {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-actions {
+  gap: 8px;
+}
+
+:root[data-theme='noct-glass'] .settings-app .settings-actions button {
+  flex: 1;
+  padding: 0 12px;
+}
+
+:root[data-theme='noct-glass'] .settings-app .theme-list {
+  gap: 8px;
+}
+
+:root[data-theme='noct-glass'] .settings-app .theme-item {
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  font-size: 13px;
+  color: rgba(246, 241, 250, 0.9);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)),
+    rgba(58, 50, 76, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .settings-app .theme-item-active {
+  border-color: rgba(226, 211, 255, 0.42);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)),
+    rgba(103, 84, 132, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme='noct-glass'] .settings-app .theme-swatch {
+  height: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+}
+
+:root[data-theme='noct-glass'] .settings-app .char-avatar-preview {
+  width: 60px;
+  height: 60px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(18, 12, 32, 0.2);
+}
+
+:root[data-theme='noct-glass'] .settings-app .memory-list {
+  gap: 0;
+  margin-top: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(48, 41, 64, 0.1);
+}
+
+:root[data-theme='noct-glass'] .settings-app .memory-item {
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0;
+  background: none;
+}
+
+:root[data-theme='noct-glass'] .settings-app .memory-item:last-child {
+  border-bottom: 0;
+}
+
+:root[data-theme='noct-glass'] .settings-app .memory-tag {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme='noct-glass'] .settings-app .memory-text {
+  font-size: 13.5px;
+  color: rgba(246, 241, 250, 0.92);
+}
+
+:root[data-theme='noct-glass'] .settings-app .memory-del {
+  color: #f0a3b1;
+}
+
+:root[data-theme='noct-glass'] .settings-app .schedule-list li {
+  border-left-color: rgba(255, 255, 255, 0.14);
+  color: rgba(232, 226, 240, 0.66);
+}
+
+:root[data-theme='noct-glass'] .settings-app .schedule-list li.busy {
+  border-left-color: rgba(226, 211, 255, 0.6);
+  color: rgba(246, 241, 250, 0.94);
+}
+
+:root[data-theme='noct-glass'] .settings-app .action-log-item {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme='noct-glass'] .settings-app .action-log-trace {
+  color: rgba(246, 241, 250, 0.92);
+}
+
+:root[data-theme='noct-glass'] .settings-app .action-log-detail,
+:root[data-theme='noct-glass'] .settings-app .action-log-time {
+  color: rgba(232, 226, 240, 0.6);
+}
+
+:root[data-theme='noct-glass'] .settings-app .config-status {
+  font-size: 12px;
+}
+
+:root[data-theme='noct-glass'] .settings-app .config-status-ok {
+  color: #a8e0bd;
+}
+
+:root[data-theme='noct-glass'] .settings-app .config-status-err {
+  color: #f0a3b1;
+}
+
+:root[data-theme='noct-glass'] .settings-app .config-status-busy {
+  color: rgba(232, 226, 240, 0.62);
+}
+
+@media (max-width: 280px) {
+  :root[data-theme-style='noct-os'] .settings-app .char-avatar-row,
+  :root[data-theme='noct-glass'] .settings-app .char-avatar-row {
+    flex-wrap: wrap;
+  }
+
+  :root[data-theme-style='noct-os'] .settings-app .char-avatar-row .char-avatar-actions,
+  :root[data-theme='noct-glass'] .settings-app .char-avatar-row .char-avatar-actions {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  :root[data-theme-style='noct-os'] .settings-app .char-avatar-row .char-avatar-actions button,
+  :root[data-theme='noct-glass'] .settings-app .char-avatar-row .char-avatar-actions button {
+    flex: 0 0 auto;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* 邮箱把壁纸留在底下，只在控件表面保留轻微玻璃折射。 */
+:root[data-theme-style='noct-os'] .app-shell:has(.mail-app)::before {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme-style='noct-os'] .mail-app .app-toolbar,
+:root[data-theme-style='noct-os'] .mail-app .mail-folders,
+:root[data-theme-style='noct-os'] .mail-app .mail-list-app,
+:root[data-theme-style='noct-os'] .mail-app .mail-detail,
+:root[data-theme-style='noct-os'] .mail-app .mail-compose,
+:root[data-theme-style='noct-os'] .mail-app .mail-reply,
+:root[data-theme-style='noct-os'] .mail-app .mail-hint {
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+/* 邮件主容器复用聊天消息区的玻璃底板，让壁纸透过列表和正文。 */
+:root[data-theme='noct-glass'] .mail-app {
+  background: transparent;
+}
+
+:root[data-theme='noct-glass'] .mail-app .mail-list-app,
+:root[data-theme='noct-glass'] .mail-app .mail-detail,
+:root[data-theme='noct-glass'] .mail-app .mail-compose {
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 46%, rgba(255, 255, 255, 0.03)),
+    rgba(48, 41, 64, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(18, 12, 32, 0.14);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+/* 设置页也让壁纸保持清晰，只在分组容器上叠聊天同款玻璃。 */
+:root[data-theme-style='noct-os'] .app-shell:has(.settings-app)::before {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme-style='noct-os'] .settings-app {
+  background: transparent;
+}
+
+:root[data-theme-style='noct-os'] .settings-app .settings-section-list,
+:root[data-theme-style='noct-os'] .settings-app .settings-group,
+:root[data-theme-style='noct-os'] .settings-app .memory-list {
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 46%, rgba(255, 255, 255, 0.03)),
+    rgba(48, 41, 64, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(18, 12, 32, 0.14);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+/* Scale the home screen from its own width, including when previewed inside a desktop window. */
+:root .home-screen .home-scroll {
+  gap: clamp(10px, 3.7cqw, 16px);
+  padding-inline: clamp(12px, 4.2cqw, 18px);
+}
+
+:root .home-screen .home-scroll .home-top-widgets {
+  gap: clamp(8px, 2.8cqw, 12px);
+}
+
+:root .home-screen .home-scroll .window-bar {
+  gap: clamp(4px, 1.4cqw, 6px);
+  padding-inline: clamp(8px, 2.8cqw, 12px);
+  font-size: clamp(11px, 3cqw, 13px);
+}
+
+:root .home-screen .home-scroll .window-icon svg {
+  width: clamp(11px, 3.2cqw, 14px);
+  height: clamp(11px, 3.2cqw, 14px);
+}
+
+:root .home-screen .home-scroll .clock-time {
+  font-size: clamp(30px, 8.8cqw, 38px);
+}
+
+:root .home-screen .home-scroll .clock-meta {
+  font-size: clamp(11px, 3.25cqw, 14px);
+}
+
+:root .home-screen .home-scroll .card-clock {
+  padding-inline: clamp(10px, 3.25cqw, 14px);
+}
+
+:root .home-screen .home-scroll .days-count {
+  font-size: clamp(21px, 6.8cqw, 29px);
+}
+
+:root .home-screen .home-scroll .days-since {
+  font-size: clamp(9px, 2.8cqw, 12px);
+}
+
+:root .home-screen .home-scroll .days-count .logo-heart-icon {
+  width: clamp(11px, 3.5cqw, 15px);
+  height: clamp(11px, 3.5cqw, 15px);
+}
+
+:root .home-screen .home-scroll .memo-title {
+  font-size: clamp(13px, 3.5cqw, 15px);
+}
+
+:root .home-screen .home-scroll .memo-text {
+  font-size: clamp(11px, 3cqw, 13px);
+}
+
+:root .home-screen .home-scroll .memo-time {
+  font-size: clamp(10px, 2.8cqw, 12px);
+}
+
+:root .home-screen .home-scroll .player {
+  grid-template-columns: clamp(46px, 13.5cqw, 58px) minmax(0, 1fr) auto;
+  gap: clamp(6px, 2.1cqw, 9px);
+}
+
+:root .home-screen .home-scroll .player-album {
+  width: clamp(46px, 13.5cqw, 58px);
+  height: clamp(46px, 13.5cqw, 58px);
+}
+
+:root .home-screen .home-scroll .player-title {
+  font-size: clamp(13px, 3.5cqw, 15px);
+}
+
+:root .home-screen .home-scroll .player-artist {
+  font-size: clamp(10px, 2.8cqw, 12px);
+}
+
+:root .home-screen .home-app-grid {
+  margin-top: clamp(20px, 7.7cqw, 33px);
+  gap: clamp(12px, 4.2cqw, 18px) clamp(4px, 1.4cqw, 6px);
+  padding-top: clamp(8px, 2.8cqw, 12px);
+}
+
+:root .home-screen .home-app-grid .app-icon-tile {
+  max-width: clamp(44px, 13cqw, 56px);
+}
+
+:root .home-screen .home-app-grid .app-icon-label {
+  font-size: clamp(10px, 2.8cqw, 12px);
+}
+
+@container (max-width: 360px) {
+  :root .home-screen .home-top-widgets .window-days .window-icon {
+    display: none;
+  }
+
+  :root .home-screen .home-scroll .player {
+    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  :root .home-screen .home-scroll .player-album {
+    grid-row: 1 / 3;
+  }
+
+  :root .home-screen .home-scroll .player-controls {
+    grid-column: 2;
+    justify-content: flex-end;
+    gap: clamp(4px, 1.4cqw, 6px);
+  }
+}
+
+/* Modernize non-game apps without changing the book reader or games. */
+:root[data-theme] .chat-screen .composer {
+  border-radius: 12px;
+}
+
+:root[data-theme] :is(.chat-screen, .photos-app, .notes-app, .mail-app, .calendar-app, .journal-app, .settings-app, .books-screen, .gomoku-app, .quiz-app, .ludo-app, .bs-app, .roleplay-app)
+  :is(
+    .message-list,
+    .mail-folders,
+    .mail-list-app,
+    .mail-detail,
+    .mail-compose,
+    .mail-reply,
+    .settings-section-list,
+    .settings-group,
+    .memory-list,
+    .theme-item,
+    .note-card,
+    .note-detail,
+    .note-editor,
+    .cal-hero,
+    .cal-card,
+    .cal-row,
+    .photo-cell,
+    .journal-card,
+    .journal-detail
+  ) {
+  border-radius: 12px;
+}
+
+:root[data-theme] :is(.chat-screen, .photos-app, .notes-app, .mail-app, .calendar-app, .journal-app, .settings-app, .books-screen, .gomoku-app, .quiz-app, .ludo-app, .bs-app, .roleplay-app)
+  :is(
+    .app-toolbar-btn,
+    .chip,
+    .peer-back,
+    .peer-action,
+    .mail-folder,
+    .settings-page-back,
+    .ghost-btn,
+    .primary-btn,
+    .danger-btn,
+    .cal-nav button,
+    .note-card-del,
+    .cal-row-del
+  ) {
+  border-radius: 9px;
+}
+
+:root[data-theme] :is(.chat-screen, .photos-app, .notes-app, .mail-app, .calendar-app, .journal-app, .settings-app, .books-screen, .gomoku-app, .quiz-app, .ludo-app, .bs-app, .roleplay-app)
+  :is(
+    .field input[type='text'],
+    .field input[type='password'],
+    .field input[type='number'],
+    .field input:not([type]),
+    .field textarea,
+    .mail-reply-input,
+    .note-title-input,
+    .note-body-input
+  ) {
+  border-radius: 10px;
+}
+
+:root[data-theme] .chat-screen :is(.bubble, .photo-card) {
+  border-radius: 13px;
+}
+
+:root[data-theme] .chat-screen .chat-whisper {
+  border-radius: 10px;
+}
+
+/* Keep app titles light and left-aligned over the desktop wallpaper. */
+:root[data-theme]
+  :is(.photos-app, .notes-app, .mail-app, .calendar-app, .journal-app, .settings-app)
+  .app-toolbar {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  min-height: 48px;
+  margin: 0 0 8px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme]
+  :is(.photos-app, .notes-app, .mail-app, .calendar-app, .journal-app, .settings-app)
+  .app-toolbar-title {
+  grid-column: 2;
+  justify-self: start;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--player-text);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  text-align: left;
+  text-overflow: ellipsis;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+:root[data-theme]
+  :is(.photos-app, .notes-app, .mail-app, .calendar-app, .journal-app, .settings-app)
+  .app-toolbar .app-back-button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: var(--player-text);
+}
+
+:root[data-theme]
+  :is(.photos-app, .notes-app, .mail-app, .calendar-app, .journal-app, .settings-app)
+  .app-toolbar .app-back-button:active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme] .chat-screen .chat-peer {
+  margin: 8px 12px 0;
+  padding: 4px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme] .chat-screen .peer-back {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* 角色还没设定时的引导卡：跟聊天区其它玻璃块同一套材质 */
+:root[data-theme-style='noct-os'] .chat-screen .chat-setup-icon {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04)),
+    rgba(58, 51, 74, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(25, 19, 38, 0.12);
+}
+
+:root[data-theme='noct-glass'] .chat-screen .chat-setup-icon {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    rgba(58, 51, 76, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+}
+
+/* 收尾规则把 .primary-btn 统一压成 9px 圆角，这里要盖回来 */
+:root[data-theme] .chat-screen .chat-setup-btn {
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   游戏文件夹：打开后的浮层
+   浮层直接盖在壁纸上（不在 .app-shell 里），所以可以放心用 backdrop-filter。
+   遮罩只压一点点暗，面板本身近乎全透明，靠 1px 亮边 + 斜向反光 + 投影成形。
+   ========================================================================== */
+
+:root[data-theme='noct-glass'] .folder-overlay {
+  background: rgba(20, 16, 28, 0.18);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+:root[data-theme='noct-glass'] .folder-panel {
+  background-color: rgba(54, 46, 70, 0.07);
+  background-image:
+    radial-gradient(ellipse 120px 84px at 0 0, rgba(255, 255, 255, 0.13), transparent 76%),
+    radial-gradient(ellipse 96px 68px at 100% 100%, rgba(255, 255, 255, 0.07), transparent 78%),
+    linear-gradient(
+      132deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(255, 255, 255, 0.012) 68%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset -1px 0 0 rgba(255, 255, 255, 0.02),
+    inset 0 -18px 26px -22px rgba(30, 22, 48, 0.34),
+    0 12px 26px rgba(18, 12, 32, 0.2);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.03);
+  backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.03);
+}
+
+/* 每格图标：保留 GAME_META 的 --game-tint，只把它压到很淡的一层玻璃色 */
+:root[data-theme='noct-glass'] .folder-item-tile {
+  background-color: rgba(255, 255, 255, 0.045);
+  background-image:
+    radial-gradient(ellipse 60% 46% at 12% 6%, rgba(255, 255, 255, 0.18), transparent 72%),
+    radial-gradient(ellipse 52% 40% at 92% 96%, rgba(255, 255, 255, 0.05), transparent 74%),
+    linear-gradient(
+      138deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.012) 34%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+  border: 1px solid color-mix(in srgb, var(--game-tint) 26%, rgba(255, 255, 255, 0.11));
+  color: color-mix(in srgb, var(--game-tint) 62%, #f2eef3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(255, 255, 255, 0.03),
+    inset 0 -12px 18px -14px rgba(28, 20, 44, 0.4),
+    0 8px 18px rgba(24, 18, 36, 0.22);
+  -webkit-backdrop-filter: blur(0.8px) saturate(1.35) brightness(1.04);
+  backdrop-filter: blur(0.8px) saturate(1.35) brightness(1.04);
+}
+
+:root[data-theme='noct-glass'] .folder-item-tile svg {
+  filter: drop-shadow(0 1px 1px rgba(30, 22, 46, 0.55));
+}
+
+:root[data-theme='noct-glass'] .folder-item:hover .folder-item-tile {
+  background-color: rgba(255, 255, 255, 0.075);
+  border-color: color-mix(in srgb, var(--game-tint) 40%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -12px 18px -14px rgba(28, 20, 44, 0.4),
+    0 10px 22px rgba(24, 18, 36, 0.26);
+}
+
+:root[data-theme='noct-glass'] .folder-item:active .folder-item-tile {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+:root[data-theme='noct-glass'] .folder-item-dot {
+  border-color: rgba(54, 46, 70, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 8px rgba(255, 84, 112, 0.7);
+}
+
+:root[data-theme='noct-glass'] .folder-item-label {
+  color: #f2eef3;
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.55);
+}
+
+:root[data-theme='noct-glass'] .folder-item-score {
+  color: rgba(242, 238, 243, 0.55);
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.55);
+}
+
+:root[data-theme='noct-glass'] .folder-item-score.is-playing {
+  color: rgba(255, 187, 205, 0.95);
+}
+
+:root[data-theme='noct-glass'] .folder-title {
+  color: #f2eef3;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.55);
+}
+
+/* 兜底：降低透明度 / 不支持 backdrop-filter 时，面板回到实心玻璃 */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme-style='noct-os'] .folder-overlay {
+    background: rgba(20, 16, 28, 0.55);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-theme-style='noct-os'] .folder-panel {
+    background-color: rgba(70, 63, 86, 0.9);
+  }
+  :root[data-theme-style='noct-os'] .folder-item-tile {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme-style='noct-os'] .folder-overlay {
+    background: rgba(20, 16, 28, 0.5);
+  }
+  :root[data-theme-style='noct-os'] .folder-panel {
+    background-color: rgba(70, 63, 86, 0.86);
+  }
+  :root[data-theme-style='noct-os'] .folder-item-tile {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* ==========================================================================
+   书房（书架）
+   书房在 .app-shell 里，壁纸本来就透得过来，但 .books-screen 自己刷了一层
+   不透明的 --book-bg，把壁纸盖死了。这里把底色改成透明、文字改成浅色，
+   卡片沿用游戏文件夹那套「近乎全透明 + 1px 亮边 + 斜向反光」的材质。
+   阅读器（.reader-screen）不动，正文还是纸面。
+   ========================================================================== */
+
+:root[data-theme='noct-glass'] .books-screen {
+  background: transparent;
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .books-header-status,
+:root[data-theme='noct-glass'] .books-loading,
+:root[data-theme='noct-glass'] .books-empty-sub,
+:root[data-theme='noct-glass'] .books-continue-meta,
+:root[data-theme='noct-glass'] .books-bar-who,
+:root[data-theme='noct-glass'] .books-bar-pct,
+:root[data-theme='noct-glass'] .books-cell-meta,
+:root[data-theme='noct-glass'] .books-noteempty,
+:root[data-theme='noct-glass'] .books-noterow-time,
+:root[data-theme='noct-glass'] .books-noterow-del,
+:root[data-theme='noct-glass'] .books-reply,
+:root[data-theme='noct-glass'] .books-row-value,
+:root[data-theme='noct-glass'] .books-row-chevron,
+:root[data-theme='noct-glass'] .books-inbox-hint,
+:root[data-theme='noct-glass'] .books-inbox-file span,
+:root[data-theme='noct-glass'] .books-actionsheet-title {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .books-title {
+  color: #f2eef3;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.55);
+}
+
+:root[data-theme='noct-glass'] .books-section-title,
+:root[data-theme='noct-glass'] .books-continue-name,
+:root[data-theme='noct-glass'] .books-cell-name,
+:root[data-theme='noct-glass'] .books-noterow-text,
+:root[data-theme='noct-glass'] .books-reply-who,
+:root[data-theme='noct-glass'] .books-row-label,
+:root[data-theme='noct-glass'] .books-empty-title {
+  color: #f2eef3;
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.45);
+}
+
+/* 返回键 / 头像 / 更多：小玻璃片 */
+:root[data-theme='noct-glass'] .books-back,
+:root[data-theme='noct-glass'] .books-header-avatar,
+:root[data-theme='noct-glass'] .books-cell-more {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .books-back:active,
+:root[data-theme='noct-glass'] .books-cell-more:active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .books-cell-more {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 4px 10px rgba(18, 12, 32, 0.18);
+}
+
+/* 空书架插画 */
+:root[data-theme='noct-glass'] .books-empty-art {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image:
+    radial-gradient(ellipse 60% 46% at 12% 6%, rgba(255, 255, 255, 0.18), transparent 72%),
+    linear-gradient(138deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.03) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: var(--player-text);
+}
+
+/* 封面：内联的渐变背景留着当书脊色，只叠一层玻璃高光和亮边 */
+:root[data-theme='noct-glass'] .books-cover {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-blend-mode: soft-light;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 18px rgba(18, 12, 32, 0.24);
+}
+
+:root[data-theme='noct-glass'] .books-cover.is-active::after {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.62);
+}
+
+:root[data-theme='noct-glass'] .books-cover-spine {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+}
+
+:root[data-theme='noct-glass'] .books-cover-progress {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] .books-cover-badge {
+  background: rgba(255, 96, 122, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* 批注列表 / 导入卡片：同一块玻璃 */
+:root[data-theme='noct-glass'] .books-notegroup,
+:root[data-theme='noct-glass'] .books-card {
+  background-color: rgba(54, 46, 70, 0.07);
+  background-image:
+    radial-gradient(ellipse 120px 84px at 0 0, rgba(255, 255, 255, 0.13), transparent 76%),
+    radial-gradient(ellipse 96px 68px at 100% 100%, rgba(255, 255, 255, 0.07), transparent 78%),
+    linear-gradient(
+      132deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(255, 255, 255, 0.012) 68%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset -1px 0 0 rgba(255, 255, 255, 0.02),
+    inset 0 -18px 26px -22px rgba(30, 22, 48, 0.34),
+    0 12px 26px rgba(18, 12, 32, 0.2);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.03);
+  backdrop-filter: blur(1.5px) saturate(1.3) brightness(1.03);
+}
+
+:root[data-theme='noct-glass'] .books-noterow {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme='noct-glass'] .books-noterow:active,
+:root[data-theme='noct-glass'] .books-row:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme='noct-glass'] .books-noterow.char .books-noterow-who {
+  color: #e6bd97;
+}
+
+:root[data-theme='noct-glass'] .books-noterow.user .books-noterow-who {
+  color: #c9bce8;
+}
+
+:root[data-theme='noct-glass'] .books-noterow.is-unread::before {
+  background: #ff7a8c;
+  box-shadow: 0 0 6px rgba(255, 122, 140, 0.7);
+}
+
+:root[data-theme='noct-glass'] .books-noterow-del:active {
+  color: #ff8a9a;
+}
+
+:root[data-theme='noct-glass'] .books-noterow-replies {
+  border-left-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .books-row-chevron {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .books-inbox {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme='noct-glass'] .books-inbox-hint code,
+:root[data-theme='noct-glass'] .books-inbox-path {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .books-inbox-files {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme='noct-glass'] .books-inbox-file {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-theme='noct-glass'] .books-scan-ok {
+  color: #9fe0b4;
+}
+
+:root[data-theme='noct-glass'] .books-scan-err {
+  color: #ff9aa6;
+}
+
+/* 进度条 / 按钮 / 小标签 */
+:root[data-theme='noct-glass'] .books-bar-track {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 1px rgba(18, 12, 32, 0.18);
+}
+
+:root[data-theme='noct-glass'] .books-bar-fill.is-me {
+  background: linear-gradient(90deg, #b9a9dd, #d6cbf0);
+  box-shadow: 0 0 6px rgba(214, 203, 240, 0.45);
+}
+
+:root[data-theme='noct-glass'] .books-bar-fill.is-him {
+  background: linear-gradient(90deg, #d9a97c, #f0d0aa);
+  box-shadow: 0 0 6px rgba(240, 205, 170, 0.4);
+}
+
+:root[data-theme='noct-glass'] .books-continue-btn,
+:root[data-theme='noct-glass'] .books-primary {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(177, 151, 232, 0.5);
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 46%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 16px rgba(18, 12, 32, 0.2);
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.4);
+}
+
+:root[data-theme='noct-glass'] .books-continue-btn:active,
+:root[data-theme='noct-glass'] .books-primary:active {
+  background-color: rgba(177, 151, 232, 0.66);
+}
+
+:root[data-theme='noct-glass'] .books-primary:disabled {
+  opacity: 0.45;
+}
+
+:root[data-theme='noct-glass'] .books-section-count {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--player-dim);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .books-newtag {
+  background: rgba(255, 96, 122, 0.82);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+:root[data-theme='noct-glass'] .books-jump {
+  color: #c9bce8;
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.45);
+}
+
+:root[data-theme='noct-glass'] .books-jump:active {
+  opacity: 0.6;
+}
+
+/* 遮罩 + 底部操作面板 */
+:root[data-theme='noct-glass'] .books-scrim {
+  background: rgba(20, 16, 28, 0.18);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+:root[data-theme='noct-glass'] .books-actionsheet {
+  border: 1px solid var(--g-rim);
+  border-bottom: none;
+  background-color: var(--g-smoke-deep);
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, var(--g-hi) 0%, transparent 62%),
+    linear-gradient(132deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 -10px 30px rgba(18, 12, 32, 0.28);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .books-actionsheet-title {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .books-actionsheet-item {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 52%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] .books-actionsheet-item:active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .books-actionsheet-item.is-danger {
+  color: #ff8a9a;
+  border-color: rgba(255, 138, 154, 0.28);
+  background-color: rgba(255, 96, 122, 0.12);
+}
+
+:root[data-theme='noct-glass'] .books-actionsheet-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* 降级：减少透明 / 不支持 backdrop-filter */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme='noct-glass'] .books-notegroup,
+  :root[data-theme='noct-glass'] .books-card,
+  :root[data-theme='noct-glass'] .books-actionsheet-item,
+  :root[data-theme='noct-glass'] .books-actionsheet-cancel {
+    background-color: rgba(52, 46, 68, 0.92);
+    background-image: none;
+  }
+
+  :root[data-theme='noct-glass'] .books-actionsheet {
+    background-color: rgba(48, 42, 62, 0.96);
+    background-image: none;
+  }
+
+  :root[data-theme='noct-glass'] .books-scrim {
+    background: rgba(20, 16, 28, 0.5);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme='noct-glass'] .books-actionsheet {
+    background-color: rgba(48, 42, 62, 0.96);
+  }
+
+  :root[data-theme='noct-glass'] .books-scrim {
+    background: rgba(20, 16, 28, 0.5);
+  }
+}
+
+/* ==========================================================================
+   游戏（五子棋 / 了解度问答 / 飞行棋 / 海战棋 / AU 短篇）
+   这几个 App 的根节点都挂了 --book-*（读书主题），底色是不透明的 --book-bg，
+   文字是 --book-text，所以壁纸透不上来。这里统一：
+   · 根节点底色透明、文字走浅色；
+   · 棋盘 / 卡片 / 选项沿用书房那套「近乎全透明 + 1px 亮边 + 斜向反光」；
+   · 棋子、飞机、骰子这些实体保留原来的哑光紫 / 奶白，只补一圈高光。
+   ========================================================================== */
+
+:root[data-theme='noct-glass'] :is(.gomoku-app, .quiz-app, .ludo-app, .bs-app, .roleplay-app) {
+  background: transparent;
+  color: var(--player-text);
+}
+
+/* ---------- 浅色文字：原来吃 --book-dim / --book-text 的地方 ---------- */
+:root[data-theme='noct-glass'] :is(
+  .gomoku-intro,
+  .gomoku-status,
+  .gomoku-last,
+  .gomoku-intro-note,
+  .gomoku-choice-sub,
+  .ludo-intro,
+  .ludo-intro-note,
+  .ludo-status,
+  .ludo-legend,
+  .ludo-rollbar-who,
+  .ludo-yard-count,
+  .ludo-dir,
+  .ludo-dir--demo,
+  .ludo-steps--demo,
+  .bs-intro,
+  .bs-intro-note,
+  .bs-status,
+  .bs-fleet,
+  .bs-section-note,
+  .bs-axis,
+  .bs-last,
+  .roleplay-eyebrow,
+  .roleplay-ending-label,
+  .roleplay-muted,
+  .roleplay-loading,
+  .roleplay-reveal-wait,
+  .roleplay-footnote,
+  .roleplay-round,
+  .roleplay-beat-label,
+  .roleplay-choice-line,
+  .roleplay-card-top,
+  .roleplay-history-tags,
+  .roleplay-history-date,
+  .roleplay-history-item p,
+  .game-chat-title,
+  .game-chat-toggle,
+  .game-chat-time,
+  .game-chat-hidden,
+  .game-chat-messages .game-chat-empty,
+  .game-chat-messages .game-chat-pending
+) {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] :is(
+  .gomoku-status--end,
+  .ludo-status--end,
+  .ludo-rollbar-num,
+  .bs-status--end,
+  .bs-fleet-item b,
+  .bs-section-title,
+  .bs-len,
+  .roleplay-intro h1,
+  .roleplay-story h1,
+  .roleplay-history h1,
+  .roleplay-card strong,
+  .roleplay-card-top button,
+  .roleplay-text-button,
+  .roleplay-beat-text,
+  .roleplay-scene > p,
+  .roleplay-ending > p,
+  .roleplay-scene h2,
+  .roleplay-char-move-label,
+  .roleplay-char-move p,
+  .roleplay-hidden-card,
+  .roleplay-history-item,
+  .roleplay-history-item strong,
+  .game-chat-bubble
+) {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .quiz-intro p,
+:root[data-theme='noct-glass'] .quiz-result-line,
+:root[data-theme='noct-glass'] .quiz-waiting,
+:root[data-theme='noct-glass'] .quiz-feedback {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .quiz-progress {
+  color: color-mix(in srgb, var(--player-dim) 78%, transparent);
+}
+
+:root[data-theme='noct-glass'] .quiz-question,
+:root[data-theme='noct-glass'] .quiz-score {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .quiz-feedback--right {
+  color: #7ee0a0;
+}
+
+:root[data-theme='noct-glass'] :is(.gomoku-error, .ludo-error, .bs-error, .roleplay-error) {
+  color: #ff8a9a;
+}
+
+/* ---------- 玻璃面板：棋盘 / 卡片 / 选项 / 聊天框 ---------- */
+:root[data-theme='noct-glass'] :is(
+  .gomoku-board,
+  .ludo-board,
+  .bs-board-inner,
+  .roleplay-card,
+  .roleplay-beat,
+  .roleplay-scene,
+  .roleplay-ending,
+  .roleplay-history-item,
+  .roleplay-history-delete,
+  .roleplay-option,
+  .roleplay-char-move,
+  .roleplay-roast,
+  .quiz-option,
+  .quiz-comment,
+  .ludo-rollbar,
+  .game-chat
+) {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(54, 46, 70, 0.07);
+  background-image:
+    radial-gradient(ellipse 120px 84px at 0 0, rgba(255, 255, 255, 0.13), transparent 76%),
+    radial-gradient(ellipse 96px 68px at 100% 100%, rgba(255, 255, 255, 0.07), transparent 78%),
+    linear-gradient(
+      132deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(255, 255, 255, 0.012) 68%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 10px 24px rgba(18, 12, 32, 0.22);
+}
+
+/* 棋盘 / 海图：玻璃面板本身要压住里面的网格线，单独给一层更淡的底 */
+:root[data-theme='noct-glass'] :is(.gomoku-board, .ludo-board) {
+  background-color: rgba(54, 46, 70, 0.1);
+}
+
+:root[data-theme='noct-glass'] .bs-board-inner {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 24px rgba(18, 12, 32, 0.24);
+}
+
+/* 海面：把原来的实心渐变换成透光的玻璃水色 */
+:root[data-theme='noct-glass'] .bs-sea {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(120% 80% at 18% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(139, 124, 200, 0.16) 0%, rgba(92, 75, 143, 0.26) 100%);
+}
+
+:root[data-theme='noct-glass'] .bs-grid {
+  background-image:
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 12.5%),
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 12.5%);
+
+}
+
+:root[data-theme='noct-glass'] .gomoku-line {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme='noct-glass'] .ludo-cell {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme='noct-glass'] .ludo-cell--safe {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+:root[data-theme='noct-glass'] .ludo-cell--her {
+  background: rgba(177, 151, 232, 0.26);
+}
+
+:root[data-theme='noct-glass'] .ludo-cell--him {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='noct-glass'] .ludo-cell--start {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.42);
+}
+
+:root[data-theme='noct-glass'] .ludo-star {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+:root[data-theme='noct-glass'] .ludo-lane-cell {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .ludo-lane-cell--her {
+  background: rgba(177, 151, 232, 0.22);
+}
+
+:root[data-theme='noct-glass'] .ludo-lane-cell--him {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .ludo-yard {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme='noct-glass'] .ludo-yard--her {
+  border-color: rgba(177, 151, 232, 0.5);
+  background: rgba(177, 151, 232, 0.18);
+}
+
+:root[data-theme='noct-glass'] .ludo-yard--him {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .ludo-yard-title {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .ludo-yard-piece--empty {
+  border-color: rgba(255, 255, 255, 0.34);
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .ludo-center {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(
+    135deg,
+    rgba(177, 151, 232, 0.42) 0 49.5%,
+    rgba(255, 255, 255, 0.14) 50% 100%
+  );
+}
+
+:root[data-theme='noct-glass'] .ludo-goal--her {
+  background: linear-gradient(155deg, #8f7ab8 0%, #6d5893 60%, #57457a 100%);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+:root[data-theme='noct-glass'] .ludo-goal small {
+  background: rgba(48, 42, 62, 0.92);
+  color: var(--player-text);
+  box-shadow: 0 1px 3px rgba(18, 12, 32, 0.4);
+}
+
+:root[data-theme='noct-glass'] .ludo-dir {
+  color: rgba(242, 238, 243, 0.62);
+}
+
+:root[data-theme='noct-glass'] .ludo-dir--demo {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .ludo-legend {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .ludo-steps {
+  background: rgba(48, 42, 62, 0.9);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .ludo-steps--demo {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .ludo-tag {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .ludo-tag--hit {
+  background: rgba(224, 101, 95, 0.85);
+  color: #fff;
+}
+
+:root[data-theme='noct-glass'] .ludo-plane--her {
+  background: linear-gradient(155deg, #8f7ab8 0%, #6d5893 60%, #57457a 100%);
+  color: #fff;
+  box-shadow:
+    0 2px 5px rgba(18, 12, 32, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .ludo-plane--him {
+  background: linear-gradient(155deg, #f4f1f8 0%, #ddd8e8 60%, #c9c3d8 100%);
+  color: #4a4260;
+  box-shadow:
+    0 2px 5px rgba(18, 12, 32, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(88, 74, 118, 0.34);
+}
+
+:root[data-theme='noct-glass'] .ludo-plane--pick {
+  outline-color: rgba(255, 255, 255, 0.62);
+}
+
+:root[data-theme='noct-glass'] .gomoku-swatch,
+:root[data-theme='noct-glass'] .ludo-swatch {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+:root[data-theme='noct-glass'] .gomoku-stone--win {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- 按钮：主按钮沿用哑光紫，次按钮走玻璃 ---------- */
+:root[data-theme='noct-glass'] :is(.gomoku-btn, .ludo-btn, .bs-btn, .roleplay-button) {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 52%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] :is(.gomoku-btn, .ludo-btn, .bs-btn, .roleplay-button):active:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] :is(
+  .gomoku-btn--primary,
+  .ludo-btn--primary,
+  .bs-btn--primary,
+  .roleplay-button--primary
+) {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(177, 151, 232, 0.5);
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 46%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 16px rgba(18, 12, 32, 0.2);
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.4);
+}
+
+:root[data-theme='noct-glass'] :is(
+  .gomoku-btn--primary,
+  .ludo-btn--primary,
+  .bs-btn--primary,
+  .roleplay-button--primary
+):active:not(:disabled) {
+  background-color: rgba(177, 151, 232, 0.66);
+}
+
+/* 五子棋先手/后手选择卡 */
+:root[data-theme='noct-glass'] .gomoku-choice {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .gomoku-choice--on {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(177, 151, 232, 0.24);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme='noct-glass'] .gomoku-choice-sub {
+  color: var(--player-dim);
+}
+
+/* 问答：选项 / 对错反馈 */
+:root[data-theme='noct-glass'] .quiz-option {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='noct-glass'] .quiz-option--right {
+  border-color: rgba(126, 224, 160, 0.55);
+  background: rgba(126, 224, 160, 0.18);
+}
+
+:root[data-theme='noct-glass'] .quiz-option--wrong {
+  border-color: rgba(255, 138, 154, 0.5);
+  background: rgba(255, 138, 154, 0.16);
+}
+
+/* 海战棋：小标签 / 规则弹窗 */
+:root[data-theme='noct-glass'] .bs-len {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .bs-section-tag {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .bs-fleet-round {
+  border-left-color: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] .bs-last {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .bs-info-btn {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #c9bce8;
+}
+
+:root[data-theme='noct-glass'] .bs-info-btn:active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] .bs-rules-overlay {
+  background: rgba(20, 16, 28, 0.18);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+:root[data-theme='noct-glass'] .bs-rules-panel {
+  border: 1px solid var(--g-rim);
+  background-color: var(--g-smoke-deep);
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, var(--g-hi) 0%, transparent 62%),
+    linear-gradient(132deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat));
+  color: var(--player-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 18px 48px rgba(18, 12, 32, 0.34);
+}
+
+:root[data-theme='noct-glass'] .bs-rules-title {
+  color: #c9bce8;
+}
+
+:root[data-theme='noct-glass'] .bs-rules-list li {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme='noct-glass'] .bs-rules-list b {
+  color: #c9bce8;
+}
+
+:root[data-theme='noct-glass'] .bs-rules-list span {
+  color: var(--player-dim);
+}
+
+/* ---------- AU 短篇：卡片 / 选项 / 历史 ---------- */
+:root[data-theme='noct-glass'] .roleplay-card {
+  border-radius: 14px;
+}
+
+:root[data-theme='noct-glass'] .roleplay-card-top {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .roleplay-card-top button {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .roleplay-beat {
+  border-radius: 14px;
+}
+
+:root[data-theme='noct-glass'] .roleplay-beat-label {
+  color: color-mix(in srgb, var(--player-dim) 82%, transparent);
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme='noct-glass'] .roleplay-beat-text {
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.28);
+}
+
+:root[data-theme='noct-glass'] .roleplay-scene {
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(160deg, rgba(54, 46, 70, 0.16) 0%, rgba(54, 46, 70, 0.1) 100%);
+  box-shadow:
+    0 10px 24px rgba(18, 12, 32, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .roleplay-scene h2 {
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.28);
+}
+
+:root[data-theme='noct-glass'] .roleplay-scene > p {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .roleplay-ending {
+  border-radius: 14px;
+}
+
+:root[data-theme='noct-glass'] .roleplay-ending-label {
+  color: color-mix(in srgb, var(--player-dim) 82%, transparent);
+}
+
+:root[data-theme='noct-glass'] .roleplay-ending > p {
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.28);
+}
+
+:root[data-theme='noct-glass'] .roleplay-option {
+  border-radius: 12px;
+  color: var(--player-text);
+  text-align: left;
+}
+
+:root[data-theme='noct-glass'] .roleplay-option:active:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .roleplay-option > span {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme='noct-glass'] .roleplay-option:disabled {
+  opacity: 0.5;
+}
+
+:root[data-theme='noct-glass'] .roleplay-char-move {
+  border-radius: 12px;
+}
+
+:root[data-theme='noct-glass'] .roleplay-char-move-label {
+  color: color-mix(in srgb, var(--player-dim) 82%, transparent);
+}
+
+:root[data-theme='noct-glass'] .roleplay-char-move p {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .roleplay-char-hidden {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .roleplay-hidden-card {
+  border: 1px dashed rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .roleplay-hidden-copy {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .roleplay-roast {
+  border-radius: 12px;
+}
+
+:root[data-theme='noct-glass'] .roleplay-roast p {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .roleplay-world-tags span,
+:root[data-theme='noct-glass'] .roleplay-cast span {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] .roleplay-cast span:first-child {
+  background: rgba(177, 151, 232, 0.42);
+  color: #fff;
+}
+
+:root[data-theme='noct-glass'] .roleplay-cast span:last-child {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .roleplay-text-button {
+  color: color-mix(in srgb, var(--player-dim) 92%, transparent);
+}
+
+:root[data-theme='noct-glass'] .roleplay-text-button:active:not(:disabled) {
+  color: var(--player-text);
+}
+
+:root[data-theme='noct-glass'] .roleplay-history-item {
+  border-radius: 12px;
+}
+
+:root[data-theme='noct-glass'] .roleplay-history-item p {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .roleplay-history-date {
+  color: color-mix(in srgb, var(--player-dim) 72%, transparent);
+}
+
+:root[data-theme='noct-glass'] .roleplay-history-tags span {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .roleplay-history-delete {
+  border-radius: 12px;
+  color: #ff8a9a;
+}
+
+:root[data-theme='noct-glass'] .roleplay-history-delete:active {
+  background-color: rgba(255, 138, 154, 0.18);
+}
+
+:root[data-theme='noct-glass'] .roleplay-reveal-wait {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .roleplay-loading {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .roleplay-footnote {
+  color: color-mix(in srgb, var(--player-dim) 76%, transparent);
+}
+
+/* ---------- 对局内聊天（五子棋 / 飞行棋 / 海战棋共用） ---------- */
+:root[data-theme='noct-glass'] .game-chat {
+  border-radius: 14px;
+}
+
+:root[data-theme='noct-glass'] .game-chat-head {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='noct-glass'] .game-chat-title {
+  color: var(--player-dim);
+}
+
+:root[data-theme='noct-glass'] .game-chat-toggle {
+  color: color-mix(in srgb, var(--player-dim) 88%, transparent);
+}
+
+:root[data-theme='noct-glass'] .game-chat-bubble {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme='noct-glass'] .game-chat-row--latest .game-chat-bubble {
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+}
+
+:root[data-theme='noct-glass'] .game-chat-badge {
+  background: rgba(177, 151, 232, 0.42);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme='noct-glass'] .game-chat-time,
+:root[data-theme='noct-glass'] .game-chat-hidden {
+  color: color-mix(in srgb, var(--player-dim) 72%, transparent);
+}
+
+:root[data-theme='noct-glass'] .game-chat-messages .game-chat-empty,
+:root[data-theme='noct-glass'] .game-chat-messages .game-chat-pending {
+  color: color-mix(in srgb, var(--player-dim) 78%, transparent);
+}
+
+:root[data-theme='noct-glass'] .game-chat-error {
+  color: #ff8a9a;
+}
+
+/* ---------- 降级：减少透明度 / 不支持 backdrop-filter ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme='noct-glass'] :is(
+    .gomoku-board,
+    .ludo-board,
+    .bs-board-inner,
+    .roleplay-card,
+    .roleplay-beat,
+    .roleplay-scene,
+    .roleplay-ending,
+    .roleplay-history-item,
+    .roleplay-history-delete,
+    .roleplay-option,
+    .roleplay-char-move,
+    .roleplay-roast,
+    .quiz-option,
+    .quiz-comment,
+    .ludo-rollbar,
+    .game-chat
+  ) {
+    background-color: rgba(48, 42, 62, 0.62);
+    background-image: none;
+  }
+
+  :root[data-theme='noct-glass'] .bs-rules-panel {
+    background-color: rgba(48, 42, 62, 0.94);
+    background-image: none;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root[data-theme='noct-glass'] .bs-rules-panel {
+    background-color: rgba(48, 42, 62, 0.94);
+  }
+}
+
+/* ---------- 游戏工具栏：浮动按钮也走玻璃 ---------- */
+:root[data-theme='noct-glass'] :is(.gomoku-app, .quiz-app, .ludo-app, .bs-app, .roleplay-app) .app-toolbar-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--player-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] :is(.gomoku-app, .quiz-app, .ludo-app, .bs-app, .roleplay-app) .app-toolbar-btn:active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme='noct-glass'] :is(.gomoku-app, .quiz-app, .ludo-app, .bs-app, .roleplay-app) .app-toolbar-title {
+  color: var(--player-text);
+  text-shadow: 0 1px 2px rgba(30, 22, 46, 0.32);
+}
+
+/* ---------- 骰子：保留奶白实体感，只补一圈高光 ---------- */
+:root[data-theme='noct-glass'] .ludo-dice {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 16px rgba(18, 12, 32, 0.32);
+}
+
+:root[data-theme='noct-glass'] .ludo-dice--idle {
+  background: linear-gradient(150deg, #f6f2e6, #e2dccb);
+}
+
+/* ---------- 海战棋：船体 / 命中 / 击沉 ---------- */
+:root[data-theme='noct-glass'] .bs-hull {
+  background: linear-gradient(
+    180deg,
+    rgba(196, 180, 236, 0.82) 0%,
+    rgba(140, 118, 194, 0.86) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(38, 28, 58, 0.28),
+    0 2px 6px rgba(18, 12, 32, 0.34);
+}
+
+:root[data-theme='noct-glass'] .bs-hull--sunk {
+  background: linear-gradient(
+    180deg,
+    rgba(154, 106, 158, 0.78) 0%,
+    rgba(85, 58, 99, 0.86) 100%
+  );
+}
+
+:root[data-theme='noct-glass'] .bs-cell--hit {
+  background: rgba(224, 104, 95, 0.22);
+}
+
+:root[data-theme='noct-glass'] .bs-cell--sunk {
+  background: rgba(109, 74, 122, 0.34);
+}
+
+:root[data-theme='noct-glass'] .bs-mark--miss {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+/* ---------- 问答：评论气泡 ---------- */
+:root[data-theme='noct-glass'] .quiz-comment {
+  border-radius: 16px 16px 16px 6px;
+  color: var(--player-text);
+}
+
+/* 棋子：紫子压深一点，奶白子加一圈亮边，在透光棋盘上才分得清 */
+:root[data-theme='noct-glass'] .gomoku-stone--her {
+  background: linear-gradient(155deg, #8f7ab8 0%, #6d5893 60%, #57457a 100%);
+  box-shadow:
+    0 1.5px 3px rgba(18, 12, 32, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(56, 44, 82, 0.42);
+}
+
+:root[data-theme='noct-glass'] .gomoku-stone--him {
+  background: linear-gradient(155deg, #f4f1f8 0%, #ddd8e8 60%, #c9c3d8 100%);
+  box-shadow:
+    0 1.5px 3px rgba(18, 12, 32, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(88, 74, 118, 0.34);
+}

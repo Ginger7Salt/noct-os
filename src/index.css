@@ -1,0 +1,94 @@
+/* 所有颜色/圆角/阴影都来自主题变量，见 src/themes/ */
+
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+    'Helvetica Neue', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
+  --font-pixel: 'Silkscreen', 'Press Start 2P', var(--font-mono);
+
+  --radius: 4px;
+  --radius-sm: 3px;
+  --border-width: 1px;
+  --card-shadow: 0 2px 0 rgba(74, 64, 90, 0.35);
+
+  color-scheme: light dark;
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-mono='true'] {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* 移动端浏览器地址栏收放时跟随视口高度 */
+@supports (height: 100dvh) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+  }
+}
+
+body {
+  /* html 自己没有背景，body 的背景会被浏览器提升为「画布」背景，
+     iOS 安全区外那几条（状态栏、Home 指示条）显示的就是它。
+     画布只认 background-color（渐变和图片都会被忽略），所以这里直接填壁纸底边的取色，
+     万一还是露出来也能和壁纸连成一片，看不出接缝。
+     桌面端 .stage 会铺满整个视口盖住 body，所以不影响观感 */
+  background-color: var(--wallpaper-bottom, var(--bg-deep, #05050a));
+  color: var(--text, #f2f2f7);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* 桌面模式（从主屏图标启动的 PWA）没有地址栏，dvh 偶尔会比真实视口矮一截，
+   底部就露出一条系统底色；这里用 lvh（最大视口），让根节点铺满整个屏幕 */
+@media (display-mode: standalone) {
+  html,
+  body,
+  #root {
+    height: 100lvh;
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}

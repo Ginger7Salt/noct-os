@@ -1,0 +1,40 @@
+{
+  "name": "pwa-test-0",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --run dev:server & node --run dev:web",
+    "dev:web": "vite",
+    "dev:server": "node --watch server/index.ts",
+    "build": "tsc -b && vite build",
+    "start": "node server/index.ts",
+    "lint": "oxlint",
+    "test": "node --test 'server/**/*.test.ts'",
+    "preview": "vite preview",
+    "dev:start": "scripts/noct-os-dev.sh start",
+    "dev:stop": "scripts/noct-os-dev.sh stop",
+    "dev:restart": "scripts/noct-os-dev.sh restart",
+    "dev:status": "scripts/noct-os-dev.sh status"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
+    "@vitejs/plugin-react": "^6.1.2",
+    "oxlint": "^1.88.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.4",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
