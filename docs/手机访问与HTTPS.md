@@ -30,20 +30,30 @@
 3. 在项目中签发服务器证书（**优先包含 mDNS 域名**，这样路由器换了 IP 也不用重签；IP 用 `ipconfig getifaddr en0` 查询）：
 
    ```bash
+   npm run cert
+   ```
+
+   等价于手动执行：
+
+   ```bash
    mkdir -p .certs
    LAN_IP=$(ipconfig getifaddr en0)
    mkcert -key-file .certs/key.pem -cert-file .certs/cert.pem \
      $(scutil --get LocalHostName).local "$LAN_IP" localhost 127.0.0.1 ::1
-   ```
-
-4. 把根 CA（公钥部分）复制到 `public/`，供手机下载：
-
-   ```bash
    cp "$(mkcert -CAROOT)/rootCA.pem" public/noct-os-rootCA.cer
    ```
 
    > `.certs/` 和 `public/noct-os-rootCA.*` 已在 `.gitignore` 里，**不要提交**。
    > 根 CA 公钥不含私钥，但它的 CN 会带上你的用户名和主机名，且公开后别人可以拿它做证书混淆。
+
+   **证书 SAN 必须包含你手机地址栏里的那个地址。** 校验方法：
+
+   ```bash
+   openssl x509 -in .certs/cert.pem -noout -ext subjectAltName
+   ```
+
+   不匹配时 Chrome 会**硬拦截**（不给「继续前往」按钮），页面显示「已丢失网络连接」，
+   很容易被误判成 Wi-Fi 或防火墙问题。IP 变了就重跑 `npm run cert` 并重启 dev server。
 
 5. `vite.config.ts` 已配置为：检测到 `.certs/key.pem` + `.certs/cert.pem` 时自动启用 HTTPS；删除 `.certs/` 目录即回到普通 HTTP。
 

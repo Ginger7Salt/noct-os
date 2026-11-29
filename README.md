@@ -27,6 +27,9 @@ npm run dev
 
 > 若启动后后端反复崩溃、日志里出现 `EADDRINUSE`，说明 8787 端口已被其他进程占用（例如之前没关掉的 dev 服务）。先 `lsof -i :8787` 找到并结束它，或改用 `PORT=8788 npm run dev`。
 
+> **只想在电脑上跑**：上面四步就够了，`http://localhost:5173` 直接能用。
+> **想在手机上装成 App**：继续看下一节。手机端必须走 HTTPS，需要额外签一张局域网证书（`npm run cert`，一条命令）。
+
 ## 在手机上运行
 
 手机和电脑连**同一个 WiFi**，保持电脑上的 `npm run dev` 一直开着即可。手机访问的是电脑上的 dev 服务器（后端由 Vite 通过 `/api` 代理转发，不需要单独开端口）。
@@ -45,25 +48,38 @@ ipconfig getifaddr en0    # 备用：局域网 IP
 PWA 安装和 Service Worker 只在安全上下文（HTTPS / localhost）下可用，所以手机必须走 HTTPS。项目已配好 mkcert 本地证书：检测到 `.certs/cert.pem` + `.certs/key.pem` 时 Vite 自动启用 HTTPS。
 
 ```bash
-brew install mkcert
-mkcert -install                                    # 让 Mac 自己信任本地 CA
+brew install mkcert nss   # nss 让 Firefox 也信任；只装 mkcert 也行
+npm run cert              # 签证书 + 导出根 CA 公钥，一条命令搞定
+npm run dev
+```
+
+`npm run cert` 做的事（想手动执行也可以）：
+
+```bash
+mkcert -install                                    # 让本机信任自己的 CA
 mkdir -p .certs
 mkcert -key-file .certs/key.pem -cert-file .certs/cert.pem \
   $(scutil --get LocalHostName).local $(ipconfig getifaddr en0) localhost 127.0.0.1 ::1
 cp "$(mkcert -CAROOT)/rootCA.pem" public/noct-os-rootCA.cer   # 给手机下载的是公钥，已在 .gitignore，勿提交
-npm run dev
 ```
+
+它会把 **mDNS 域名和当前局域网 IP 一起签进证书**：域名优先（IP 变了也不用重签），IP 兜底（部分 Android / 企业网络会屏蔽 mDNS）。
 
 终端会打印 `Local: https://xxxx.local:5173/`，手机用这个域名访问。
 
+> 证书只在 dev server **启动时**读取。重签之后必须重启 `npm run dev`，否则 Vite 还在用旧证书。
+
 ### 3. 手机信任本地 CA（只需做一次）
 
-手机浏览器打开 `https://<电脑IP>:5173/noct-os-rootCA.cer` 下载描述文件：
+手机浏览器打开 `https://<电脑的 mDNS 域名>.local:5173/noct-os-rootCA.cer` 下载描述文件（用 IP 也行）：
 
 - **iPhone**：设置 → 已下载描述文件 → 安装；然后 **设置 → 通用 → 关于本机 → 证书信任设置**，把该 CA 的开关打开（这一步最容易漏）。
 - **Android**：设置 → 安全 → 加密与凭据 → 安装证书 → CA 证书。Chrome 可能仍拦截，可换 Firefox。
 
-之后访问 `https://<电脑IP>:5173` 不再报警告。
+之后访问 `https://<电脑的 mDNS 域名>.local:5173` 不再报警告。
+
+> 装 CA 之前点「继续前往」只是临时跳过，**Service Worker 和推送会被浏览器拒绝注册**。
+> 装完 CA 才算真正的 PWA（全屏、离线缓存、推送都能用）。
 
 ### 4. 添加到主屏幕
 
@@ -74,7 +90,19 @@ npm run dev
 
 ### 常见问题
 
-- **手机提示证书无效 / 连不上**：如果一直用 `xxxx.local` 域名访问，一般不会遇到。若之前用的是 IP 而路由器重新分配了 IP，重新执行第 2 步的 `mkcert` 命令（换新 IP）并重启 `npm run dev`；手机上装的 CA 不用重装。
+- **手机显示「已丢失网络连接」/「无法访问此网站」/「证书无效」**：九成是证书 SAN 里没有你当前访问的地址。
+  Chrome 对「证书域名不匹配」是**硬拦截**，不给「继续前往」按钮，所以看起来像断网，很容易误判成 Wi-Fi 或防火墙问题。
+  先确认地址对不对：
+
+  ```bash
+  openssl x509 -in .certs/cert.pem -noout -ext subjectAltName
+  ```
+
+  输出里必须包含你手机地址栏里的那个域名或 IP。没有就重跑 `npm run cert` 并**重启 `npm run dev`**。
+  推荐直接用 `https://$(scutil --get LocalHostName).local:5173/`，IP 变了也不用重签；手机上装的 CA 不用重装。
+
+- **手机下载根 CA 时拿到的是网页 / 404**：说明 `public/noct-os-rootCA.cer` 不存在（它被 `.gitignore` 忽略，clone 下来没有）。
+  跑一次 `npm run cert` 就会生成；也可以手动 `cp "$(mkcert -CAROOT)/rootCA.pem" public/noct-os-rootCA.cer`。
 - **聊天、来信没有回复**：确认电脑上的后端在跑（`curl http://localhost:8787/api/config` 有 JSON 返回）。API 地址和 key 在 App 的「设置」里配置，保存在服务端 `data/settings.json`，不会下发到浏览器。
 - **定时来信**：由后端调度器生成，电脑后端关机的时间段不会产生新信。
 - 完整原理与安全说明见 [docs/手机访问与HTTPS.md](docs/手机访问与HTTPS.md)。

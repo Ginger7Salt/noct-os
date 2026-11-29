@@ -18,7 +18,8 @@
     "dev:start": "scripts/noct-os-dev.sh start",
     "dev:stop": "scripts/noct-os-dev.sh stop",
     "dev:restart": "scripts/noct-os-dev.sh restart",
-    "dev:status": "scripts/noct-os-dev.sh status"
+    "dev:status": "scripts/noct-os-dev.sh status",
+    "cert": "node scripts/cert.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.3",
