@@ -261,7 +261,14 @@ export interface ImportResult {
 
 /** 解析 ST 角色卡 JSON（V2/V3 信封、裸 V1 卡都吃） */
 export function parseCardJson(text: string): { card: Partial<CharacterCard>; entries: WorldEntryInput[] } {
-  const raw = JSON.parse(text) as { spec?: string; data?: StCard } & StCard
+  let raw: { spec?: string; data?: StCard } & StCard
+  try {
+    raw = JSON.parse(text) as { spec?: string; data?: StCard } & StCard
+  } catch {
+    // 直接把 JSON.parse 的 SyntaxError 抛给路由的话，前端只会看到一句
+    // 带位置信息的英文解析错误，用户不知道是文件坏了还是格式不对
+    throw new Error('角色卡不是合法的 JSON')
+  }
   const body = (raw?.data && typeof raw.data === 'object' ? raw.data : raw) as StCard
   if (!body || typeof body !== 'object') throw new Error('角色卡格式不认识')
   const cardPart = cardFromSt(body)

@@ -84,14 +84,26 @@ export function listEntries(): WorldEntry[] {
   return [...getState()].sort((a, b) => a.order - b.order || a.createdAt - b.createdAt)
 }
 
+/**
+ * 去重键：标记 + 关键词 + 内容。
+ * 只比 content 的话，同一张卡改了一个字再导入就会多出一条重复条目；
+ * 反过来只比 comment 又会把「同名但内容不同」的两条误判成重复。
+ */
+function entryKey(e: Pick<WorldEntry, 'comment' | 'keys' | 'content'>): string {
+  return `${e.comment}\u0000${[...e.keys].sort().join('\u0001')}\u0000${e.content}`
+}
+
 export function addEntries(inputs: WorldEntryInput[]): number {
   const list = getState()
+  const seen = new Set(list.map(entryKey))
   let added = 0
   for (const input of inputs) {
     const e = normalize(input)
     if (!e.content) continue
-    // 同内容去重（导入 ST 内嵌书时可能重复导入）
-    if (list.some((x) => x.content === e.content)) continue
+    const key = entryKey(e)
+    // 导入 ST 内嵌书时可能重复导入同一张卡
+    if (seen.has(key)) continue
+    seen.add(key)
     list.push(e)
     added++
   }
