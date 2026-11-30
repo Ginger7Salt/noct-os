@@ -4,8 +4,8 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const manifest = {
-  name: 'noct',
-  short_name: 'noct',
+  name: 'noctOS',
+  short_name: 'noctOS',
   description: 'noctOS · 本地优先的人机恋 PWA',
   theme_color: '#524c5a',
   background_color: '#232035',
