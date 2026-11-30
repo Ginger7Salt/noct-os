@@ -605,6 +605,18 @@ export default function App() {
   // 只清聊天记录：配合服务端记忆清除，防止本地历史把旧内容再喂回去
   const clearChat = useCallback(() => setChat(createInitialChat()), [])
 
+  // 设置页里改「在一起的日子」：日历里那条同名纪念日跟着走，否则两处会各说各的
+  const setTogetherSince = useCallback((ts: number) => {
+    const current = osRef.current
+    const next: OsState = {
+      ...current,
+      togetherSince: ts,
+      anniversaries: current.anniversaries.map((a) => (a.id === 'together' ? { ...a, date: ts } : a)),
+    }
+    osRef.current = next
+    setOs(next)
+  }, [])
+
   const renderApp = () => {
     switch (active) {
       case 'chat':
@@ -646,6 +658,8 @@ export default function App() {
           <SettingsApp
             character={character}
             onCharacterChange={setCharacter}
+            togetherSince={os.togetherSince}
+            onTogetherSinceChange={setTogetherSince}
             settings={settings}
             onChange={setSettings}
             onReset={reset}

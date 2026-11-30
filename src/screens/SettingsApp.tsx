@@ -13,6 +13,9 @@ import { AppBackButton } from '../components/AppBackButton'
 interface Props {
   character: Character
   onCharacterChange: (next: Character) => void
+  /** 在一起的日子；首页「相恋天数」和日历都按它算 */
+  togetherSince: number
+  onTogetherSinceChange: (next: number) => void
   settings: Settings
   onChange: (next: Settings) => void
   onReset: () => void
@@ -52,6 +55,14 @@ function relTime(at: number): string {
   if (diff < 24 * 3600_000) return `${Math.floor(diff / 3600_000)} 小时前`
   const d = new Date(at)
   return `${d.getMonth() + 1}月${d.getDate()}日`
+}
+
+/** 时间戳 → <input type="date"> 要的 YYYY-MM-DD（按本地时区，不走 toISOString 的 UTC 偏移） */
+function toDateInput(ts: number): string {
+  const d = new Date(ts)
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${day}`
 }
 
 /** 备份文件大小的人话显示 */
@@ -114,10 +125,12 @@ function avatarCropRect(image: HTMLImageElement, zoom: number, offsetX: number, 
   return { side, x: centerX - side / 2, y: centerY - side / 2 }
 }
 
-export function SettingsApp({ character, onCharacterChange, settings, onChange, onReset, onClearChat, onBack, initialPage = null }: Props) {
+export function SettingsApp({ character, onCharacterChange, togetherSince, onTogetherSinceChange, settings, onChange, onReset, onClearChat, onBack, initialPage = null }: Props) {
   const patch = (p: Partial<Settings>) => onChange({ ...settings, ...p })
   const patchChar = (p: Partial<Character>) => onCharacterChange({ ...character, ...p })
   const [activePage, setActivePage] = useState<SettingsPage | null>(initialPage)
+  // 日期上限只算一次：渲染里调 Date.now() 会让每次重渲染都拿到新值
+  const [todayInput] = useState(() => toDateInput(Date.now()))
 
   const avatarInputRef = useRef<HTMLInputElement>(null)
   const avatarCropCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -698,6 +711,24 @@ export function SettingsApp({ character, onCharacterChange, settings, onChange, 
         </label>
         <p className="settings-hint">
           修改立即生效并保存在本机，聊天、来信都会使用新的人设。
+        </p>
+
+        <label className="field">
+          <span>在一起的日子</span>
+          <input
+            type="date"
+            value={toDateInput(togetherSince)}
+            max={todayInput}
+            onChange={(e) => {
+              const value = e.target.value
+              if (!value) return
+              const ts = new Date(`${value}T00:00:00`).getTime()
+              if (Number.isFinite(ts)) onTogetherSinceChange(ts)
+            }}
+          />
+        </label>
+        <p className="settings-hint">
+          首页「相恋天数」和日历都从这天开始算，当天算第 1 天。默认是第一次打开的日子。
         </p>
         <div className="char-avatar-actions" style={{ marginTop: 4 }}>
           <button className="ghost-btn" onClick={() => cardInputRef.current?.click()}>

@@ -26,12 +26,26 @@ export function createInitialChat(): ChatState {
   }
 }
 
-/** 在一起的那天，本地零点；天数按「当天算第 1 天」递增 */
-const TOGETHER_SINCE = new Date(2025, 7, 30).getTime()
+/**
+ * 老版本写死的「在一起」日期（2025-08-30）。只用来识别需要迁移的旧数据，
+ * 不再作为新用户的初始值 —— 见 loadOs。
+ */
+const LEGACY_TOGETHER_SINCE = new Date(2025, 7, 30).getTime()
 
+/** 本地零点；天数按「当天算第 1 天」递增 */
+export function startOfToday(ts = Date.now()): number {
+  const d = new Date(ts)
+  d.setHours(0, 0, 0, 0)
+  return d.getTime()
+}
+
+/**
+ * 在一起的那天。新用户从「今天」开始算 —— 之前写死成 2025-08-30，
+ * 谁装上都是同一个日子，跟自己的角色毫无关系。老数据由 loadOs 迁移。
+ */
 export function createInitialOs(): OsState {
   const now = Date.now()
-  const togetherSince = TOGETHER_SINCE
+  const togetherSince = startOfToday(now)
   return {
     photos: [],
     notes: [
@@ -43,7 +57,7 @@ export function createInitialOs(): OsState {
       },
     ],
     anniversaries: [
-      { id: 'together', title: '在一起', date: TOGETHER_SINCE, yearly: true },
+      { id: 'together', title: '在一起', date: togetherSince, yearly: true },
     ],
     togetherSince,
   }
@@ -89,7 +103,20 @@ export function saveCharacter(character: Character) {
 }
 
 export function loadOs(): OsState {
-  return read(OS_KEY, createInitialOs())
+  const state = read(OS_KEY, createInitialOs())
+  // 老版本把「在一起」写死成 2025-08-30，跟用户自己的角色无关。
+  // 那天之前不可能有人设过角色，所以早于它的值一定是写死的那个，换成今天。
+  if (state.togetherSince < LEGACY_TOGETHER_SINCE) {
+    const togetherSince = startOfToday()
+    return {
+      ...state,
+      togetherSince,
+      anniversaries: state.anniversaries.map((a) =>
+        a.id === 'together' ? { ...a, date: togetherSince } : a,
+      ),
+    }
+  }
+  return state
 }
 
 export function saveOs(state: OsState) {
