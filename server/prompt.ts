@@ -109,6 +109,18 @@ function characterQuery(): string {
   return recentChatQuery()
 }
 
+/**
+ * character 场景的世界书查询：最近聊天记录 + 本轮她说的话。
+ * `recent` 是上一轮生成完才写进去的，只用它的话，她第一次提到某个关键词
+ * 这一轮永远命中不了，得等到下一轮才生效。事实库仍用 characterQuery()——
+ * 那边门槛是「重合 ≥ 2 个 token」，拼进本轮输入会让任何一条事实都撞上。
+ */
+function characterWorldbookQuery(req: ContextRequest): string {
+  const messages = (req.payload as { messages?: ChatPayload['messages'] } | undefined)?.messages ?? []
+  const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content ?? ''
+  return lastUser ? `${lastUser}\n${recentChatQuery()}` : recentChatQuery()
+}
+
 const characterProviders: ContextProvider[] = [
   {
     id: 'char:persona',
@@ -186,8 +198,8 @@ const characterProviders: ContextProvider[] = [
     // 筛掉一条无关偏好）就可能翻转两块顺序，黄金快照跟着抖，前缀缓存也白丢。
     required: true,
     slot: 60,
-    collect: () => {
-      const q = characterQuery()
+    collect: (req) => {
+      const q = characterWorldbookQuery(req)
       const wb = worldbookContext(q)
       return { candidates: wb ? [{ id: 'char:worldbook', kind: 'worldbook', text: wb, relevance: relevance(q, wb) }] : [] }
     },

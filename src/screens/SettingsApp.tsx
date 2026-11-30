@@ -396,6 +396,15 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
 
   const onImportCard = async (file: File | undefined) => {
     if (!file) return
+    // 卡里的人设会整段覆盖本机已填的，先问一句；没填过就不打扰
+    const hasLocalPersona = Boolean(character.persona.trim() || character.style.trim())
+    if (hasLocalPersona) {
+      const ok = confirm(
+        `导入角色卡会覆盖这台设备上现有的「${character.name || '未命名'}」人设和说话风格。\n\n` +
+          '卡里没写的字段不会保留。确定继续？',
+      )
+      if (!ok) return
+    }
     setCardStatus({ kind: 'busy', text: '正在解析角色卡…' })
     try {
       const base64 = await fileToBase64(file)
@@ -413,7 +422,7 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
       })
       setCardStatus({
         kind: 'ok',
-        text: `已导入「${card.name}」${res.importedEntries ? `，附带 ${res.importedEntries} 条世界书` : ''}。`,
+        text: `已导入「${card.name || '角色卡'}」${res.importedEntries ? `，附带 ${res.importedEntries} 条世界书` : ''}。`,
       })
     } catch (e) {
       setCardStatus({ kind: 'err', text: `导入失败：${e instanceof Error ? e.message : '未知错误'}` })
