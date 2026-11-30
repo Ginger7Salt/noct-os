@@ -196,8 +196,10 @@ key 必须留在服务端：主动消息、日记、来信这些调度器在你�
 | `POST` | `/api/pulse/poke` | 「让他现在说一句」 |
 | `GET` | `/api/pulse/pending` | 拉取到点的主动消息（读后即删） |
 | `GET` | `/api/push/publickey` | VAPID 公钥 |
-| `POST` | `/api/push/subscribe` \| `unsubscribe` | 登记 / 注销推送订阅 |
-| `POST` | `/api/mail/reply` \| `reply/generate` | 回信 / 让他回信 |
+| `POST` | `/api/push/subscribe` | 登记推送订阅 |
+| `POST` | `/api/push/unsubscribe` | 注销推送订阅 |
+| `POST` | `/api/mail/reply` | 回信 |
+| `POST` | `/api/mail/reply/generate` | 让他回信 |
 
 ### 开启推送通知
 
