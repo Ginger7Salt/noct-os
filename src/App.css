@@ -1104,6 +1104,7 @@
 .field input[type='text'],
 .field input[type='password'],
 .field input[type='number'],
+.field input[type='date'],
 .field input:not([type]) {
   padding: 6px 8px;
   font-size: 15px;
@@ -1111,6 +1112,12 @@
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-sm);
   outline: none;
+}
+
+.field input[type='date'] {
+  font-family: var(--font-mono);
+  color: var(--text);
+  color-scheme: dark;
 }
 
 .field input[type='range'] {

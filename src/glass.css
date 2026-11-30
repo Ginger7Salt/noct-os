@@ -2589,6 +2589,7 @@
 :root[data-theme-style='noct-os'] .settings-app .field input[type='text'],
 :root[data-theme-style='noct-os'] .settings-app .field input[type='password'],
 :root[data-theme-style='noct-os'] .settings-app .field input[type='number'],
+:root[data-theme-style='noct-os'] .settings-app .field input[type='date'],
 :root[data-theme-style='noct-os'] .settings-app .field input:not([type]),
 :root[data-theme-style='noct-os'] .settings-app .field textarea {
   padding: 10px 14px;
@@ -2994,6 +2995,7 @@
 :root[data-theme='noct-glass'] .settings-app .field input[type='text'],
 :root[data-theme='noct-glass'] .settings-app .field input[type='password'],
 :root[data-theme='noct-glass'] .settings-app .field input[type='number'],
+:root[data-theme='noct-glass'] .settings-app .field input[type='date'],
 :root[data-theme='noct-glass'] .settings-app .field input:not([type]),
 :root[data-theme='noct-glass'] .settings-app .field textarea {
   padding: 10px 14px;
