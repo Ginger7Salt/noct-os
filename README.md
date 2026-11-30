@@ -286,7 +286,7 @@ export const mySkin: Theme = {
 ## 功能
 
 - **手机 OS 外壳**：桌面壁纸 + 小组件 + App 图标网格 + 底部 Tab；桌面端显示拟物机身，移动端自动全屏
-- **App 路由**：消息 / 相册 / 备忘录 / 日历 / 设置，点图标进入，窗口 `×` 或 Home indicator 上滑返回
+- **App 路由**：聊天 / 相册 / 邮箱 / 备忘 / 日历 / 书房 / 他的日记 / 游戏 / 设置，点图标进入，窗口 `×` 或 Home indicator 上滑返回
 - **桌面小组件**：时钟日期、在一起天数、最近一条消息预览
 - **角色卡**：设置页里填名字、人设、说话风格、主题色、头像；项目不内置任何角色，`src/lib/character.ts` 只提供空角色占位
   - 也支持导入 SillyTavern 的 `.json` / `.png` 角色卡和世界书，但**该功能尚未完整测试**，可能有 bug，导入前请先备份。
@@ -309,9 +309,13 @@ server/         后端（独立进程，零依赖）
   index.ts        入口
 src/
   lib/          types / storage / api / sync / llm / speech / useClock / character（角色卡）
-  themes/       皮肤包（noctOs / midnight）
-  components/   StatusBar / Window / AppIcon / Widgets / AppShell / ChatHeader / MessageBubble / Composer
+                actions / bubbles / calendar / events / games / mailbox / push / readerSettings / backup
+  themes/       皮肤包（noctOs / noctGlass / midnight）
+  components/   Window / Widgets / AppShell / AppBackButton / ChatHeader / MessageBubble / Composer
+                GameChat / ActionCard / PixelArt
   screens/      HomeScreen / ChatScreen / PhotosApp / NotesApp / CalendarApp / SettingsApp
+                MailApp / BookApp / ReaderView / JournalApp / GamesFolder
+                GomokuApp / QuizApp / LudoApp / BattleshipApp / RoleplayApp
   App.tsx       手机壳外框 + App 路由 + 主题应用
 ```
 
