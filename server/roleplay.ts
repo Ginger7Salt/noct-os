@@ -485,6 +485,7 @@ async function generateJson<T>(
           temperature: 0.9,
           messages: attempts,
           priority: 'now',
+          label: 'AU 角色扮演',
           timeoutMs: GEN_TIMEOUT_MS,
         })
       ).content

@@ -68,6 +68,7 @@ async function generate(turnId: string, payload: ChatPayload, wokeAt?: number): 
     temperature: payload.temperature,
     messages: toChatMessages(payload),
     priority: 'now',
+    label: '聊天回复',
   })
   const raw = result.content
   // 先剥动作块，再洗正文：cleanReply 末尾有截断，顺序反了会把动作切一半；

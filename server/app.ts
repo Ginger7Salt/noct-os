@@ -5,7 +5,7 @@ import { extname, join as joinPath, normalize, resolve, sep } from 'node:path'
 import { config, readApiFormat } from './config.ts'
 import { broadcast, subscribeEvents } from './notify.ts'
 import type { EventPayload } from './notify.ts'
-import { testConnection, LlmError } from './llm.ts'
+import { testConnection, LlmError, llmDebugLog, llmQueueStats } from './llm.ts'
 import { publicConfig, saveRuntime, currentConfig } from './settings.ts'
 import {
   listMails,
@@ -694,6 +694,18 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse) {
       // ---- 实时事件流（SSE）：状态一变就推一条，前端不用再轮询 ----
       if (req.method === 'GET' && url === '/api/events') {
         handleEvents(req, res)
+        return
+      }
+
+      // ---- 调试日志：闸门最近在干什么 ----
+      // 只读、只给本机看。请求正文里有她的人设和你的聊天记录，所以这里
+      // 只回「谁、什么时候、成没成、为什么」，不回内容。
+      if (req.method === 'GET' && url === '/api/debug/llm') {
+        json(res, 200, {
+          at: Date.now(),
+          queue: llmQueueStats(),
+          entries: llmDebugLog(),
+        })
         return
       }
 

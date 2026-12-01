@@ -3,8 +3,8 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Character, Settings } from '../lib/types'
 import { clearAll } from '../lib/storage'
 import { downloadBackup, readBackupFile, restoreBackup, summarizeBackup } from '../lib/backup'
-import { getConfig, saveConfig, testConfig, getMails, saveMailSettings, getPulse, savePulseSettings, pokePulse, getAgent, getMemory, deleteMemoryFact, deleteMemoryLoop, wipeMemory, importCharacterCard, getCharacterCard, getWorldbook, saveWorldEntry, deleteWorldEntry, getActionLog } from '../lib/api'
-import type { ActionLogEntry } from '../lib/api'
+import { getConfig, saveConfig, testConfig, getMails, saveMailSettings, getPulse, savePulseSettings, pokePulse, getAgent, getMemory, deleteMemoryFact, deleteMemoryLoop, wipeMemory, importCharacterCard, getCharacterCard, getWorldbook, saveWorldEntry, deleteWorldEntry, getActionLog, getLlmDebug } from '../lib/api'
+import type { ActionLogEntry, LlmDebugSnapshot } from '../lib/api'
 import type { AgentSnapshot } from '../lib/api'
 import type { PublicConfig, MailSettings, PulseSettings, MemorySnapshot, WorldEntry, ApiFormat } from '../lib/api'
 import { enablePush, disablePush, notificationPermission, pushSupported } from '../lib/push'
@@ -298,9 +298,29 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
     }
   }, [])
 
+  // ---- 调试日志 ----
+  const [llmDebug, setLlmDebug] = useState<LlmDebugSnapshot | null>(null)
+  const [llmDebugOpen, setLlmDebugOpen] = useState(false)
+
+  const loadLlmDebug = useCallback(async () => {
+    try {
+      setLlmDebug(await getLlmDebug())
+    } catch {
+      /* 同上：后端没起来就当没有 */
+    }
+  }, [])
+
   useEffect(() => {
     void loadActionLog()
   }, [loadActionLog])
+
+  // 只在展开时轮询：调试日志是「现在卡在哪」的现场，不是历史记录
+  useEffect(() => {
+    if (!llmDebugOpen) return
+    void loadLlmDebug()
+    const timer = setInterval(() => void loadLlmDebug(), 3000)
+    return () => clearInterval(timer)
+  }, [llmDebugOpen, loadLlmDebug])
 
   const loadMemory = useCallback(async () => {
     try {
@@ -1074,6 +1094,60 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
           </div>
         )}
         {actionLog && actionLog.length === 0 && <p className="settings-hint">他还没在这台手机上动过手。</p>}
+      </div>
+
+      <div className="settings-group" hidden={activePage !== 'memory'}>
+        <p className="settings-group-title">调试日志</p>
+        <p className="settings-hint">
+          他最近几次「想事情」的现场：谁发起的、排了多久、成没成、为什么没成。
+          只有标签和耗时，没有聊天内容。展开时每 3 秒刷新一次。
+        </p>
+        <button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => setLlmDebugOpen((v) => !v)}>
+          {llmDebugOpen ? '收起' : '展开'}
+        </button>
+        {llmDebugOpen && llmDebug && (
+          <>
+            <p className="settings-hint">
+              在飞：{llmDebug.queue.running ? `${llmDebug.queue.running.priority === 'now' ? '前台' : '后台'}（第 ${llmDebug.queue.running.attempt} 次尝试）` : '没有'}
+              {' · '}排队：前台 {llmDebug.queue.nowWaiting} / 后台 {llmDebug.queue.laterWaiting}
+              {' · '}累计：发起 {llmDebug.queue.started}、重试 {llmDebug.queue.retried}、丢弃 {llmDebug.queue.dropped}
+            </p>
+            {llmDebug.entries.length > 0 ? (
+              <div className="action-log">
+                {llmDebug.entries.map((e) => (
+                  <div
+                    className={`action-log-item${e.state === 'failed' || e.state === 'dropped' ? ' action-log-miss' : ''}`}
+                    key={e.id}
+                  >
+                    <span className="action-log-trace">
+                      {e.state === 'ok'
+                        ? '✅'
+                        : e.state === 'failed'
+                          ? '❌'
+                          : e.state === 'dropped'
+                            ? '⚪'
+                            : e.state === 'running'
+                              ? '⏳'
+                              : '🕒'}{' '}
+                      {e.label}
+                      {e.priority === 'now' ? ' · 前台' : ' · 后台'}
+                    </span>
+                    <span className="action-log-detail">
+                      {e.state === 'queued' ? '排队中' : e.state === 'running' ? '在飞' : e.state === 'ok' ? '成功' : e.state === 'failed' ? '失败' : '丢弃'}
+                      {e.attempt > 1 ? ` · 第 ${e.attempt} 次` : ''}
+                      {e.waitedMs !== undefined ? ` · 等了 ${Math.round(e.waitedMs / 1000)}s` : ''}
+                      {e.tookMs !== undefined ? ` · 用了 ${Math.round(e.tookMs / 1000)}s` : ''}
+                      {e.error ? ` · ${e.error}` : e.lastError ? ` · 上次：${e.lastError}` : ''}
+                    </span>
+                    <span className="action-log-time">{relTime(e.queuedAt)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="settings-hint">还没有请求经过闸门。</p>
+            )}
+          </>
+        )}
       </div>
 
       <div className="settings-group" hidden={activePage !== 'memory'}>

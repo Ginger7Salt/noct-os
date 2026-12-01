@@ -29,6 +29,8 @@ export interface CompletionOptions {
   coalesceKey?: string
   /** 单次尝试的超时（毫秒），默认 now 45s / later 90s；传 0 关掉 */
   timeoutMs?: number
+  /** 调试日志里显示的名字（「聊天回复」「记忆抽取」…）；不传就是「未命名请求」 */
+  label?: string
   /** 测试注入用 */
   fetchImpl?: typeof fetch
 }
@@ -72,6 +74,10 @@ interface Task {
   detach: () => void
   /** 闸门自己取消的（页面关了 / 超时），不是调用方主动取消 */
   gateCancelled?: boolean
+  /** 调试日志用：谁发起的这次请求 */
+  label?: string
+  /** 调试日志用：最近一次失败的原因（重试成功也留着，能看出「试过几次」） */
+  lastError?: string
 }
 
 const RETRYABLE_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504, 529])
@@ -123,6 +129,58 @@ export function llmQueueStats() {
     retried: stats.retried,
     dropped: stats.dropped,
   }
+}
+
+// ------------------------------------------------------------------ 调试日志
+
+/**
+ * 闸门最近在干什么。只给设置页的调试日志看，不进 prompt、不落盘。
+ *
+ * 刻意只留「谁、什么时候、成没成、为什么」：请求正文里有她的人设和你的聊天记录，
+ * 调试日志是拿来判断「为什么这条没发出去」的，不是拿来偷看内容的。
+ */
+export interface LlmDebugEntry {
+  id: number
+  label: string
+  priority: LlmPriority
+  /** queued 排队中 / running 在飞 / ok 成功 / failed 失败 / dropped 被丢弃 */
+  state: 'queued' | 'running' | 'ok' | 'failed' | 'dropped'
+  attempt: number
+  queuedAt: number
+  startedAt?: number
+  endedAt?: number
+  /** 排队了多久才轮到（毫秒） */
+  waitedMs?: number
+  /** 从发起到结束（毫秒） */
+  tookMs?: number
+  error?: string
+  /** 重试成功时也留着上一次的失败原因 */
+  lastError?: string
+}
+
+const DEBUG_LIMIT = 40
+const debugLog: LlmDebugEntry[] = []
+
+function debugEntry(task: Task): LlmDebugEntry {
+  let entry = debugLog.find((e) => e.id === task.id)
+  if (!entry) {
+    entry = {
+      id: task.id,
+      label: task.label ?? '未命名请求',
+      priority: task.priority,
+      state: 'queued',
+      attempt: 0,
+      queuedAt: task.queuedAt,
+    }
+    debugLog.push(entry)
+    if (debugLog.length > DEBUG_LIMIT) debugLog.splice(0, debugLog.length - DEBUG_LIMIT)
+  }
+  return entry
+}
+
+/** 最近 N 次请求，新的在前 */
+export function llmDebugLog(limit = DEBUG_LIMIT): LlmDebugEntry[] {
+  return debugLog.slice(-limit).reverse().map((e) => ({ ...e }))
 }
 
 /** 测试注入用：临时改网关旋钮，返回还原函数 */
@@ -186,6 +244,10 @@ function drop(task: Task, why: string) {
   if (task.settled) return
   stats.dropped += 1
   remove(task)
+  const entry = debugEntry(task)
+  entry.state = 'dropped'
+  entry.endedAt = Date.now()
+  entry.error = why
   console.warn(`[llm] 丢弃一次${task.priority === 'now' ? '前台' : '后台'}请求：${why}`)
   settle(task, Promise.reject(new LlmCancelledError(why)))
   pump()
@@ -242,9 +304,17 @@ function start(task: Task) {
   lastStartAt = Date.now()
   stats.started += 1
   task.attempt += 1
+  const entry = debugEntry(task)
+  entry.state = 'running'
+  entry.attempt = task.attempt
+  entry.startedAt = lastStartAt
+  entry.waitedMs = lastStartAt - task.queuedAt
   task.work().then(
     (result) => {
       running = null
+      entry.state = 'ok'
+      entry.endedAt = Date.now()
+      entry.tookMs = entry.endedAt - lastStartAt
       settle(task, Promise.resolve(result))
       pump()
     },
@@ -254,6 +324,10 @@ function start(task: Task) {
         running = null
         if (!task.settled) {
           const suffix = task.attempt > 1 ? `（试过 ${task.attempt} 次）` : ''
+          entry.state = 'failed'
+          entry.endedAt = Date.now()
+          entry.tookMs = entry.endedAt - lastStartAt
+          entry.error = info.message
           settle(task, Promise.reject(new LlmError(`${info.message}${suffix}`, info.status)))
         }
         pump()
@@ -262,6 +336,8 @@ function start(task: Task) {
       // 退避期间把闸门让出来：429 要等 60 秒的话，不该把后面全堵死
       task.retriesLeft -= 1
       stats.retried += 1
+      entry.lastError = info.message
+      entry.state = 'queued'
       const ra = err instanceof LlmError ? err.retryAfterMs : null
       task.notBefore = Date.now() + (ra ?? backoffMs(task.priority, task.attempt))
       running = null
@@ -465,6 +541,7 @@ export function complete(options: CompletionOptions): Promise<LlmResult> {
       notBefore: Date.now() + carriedDelay,
       queuedAt: Date.now(),
       coalesceKey: options.coalesceKey,
+      label: options.label,
       settled: false,
       resolve,
       reject,
@@ -500,6 +577,7 @@ export function testConnection(input: {
     priority: 'now',
     timeoutMs: 15_000,
     temperature: 0,
+    label: '连接测试',
     messages: [{ role: 'user', content: '回复"连接成功"四个字' }],
   }).then((result) => result.content)
 }

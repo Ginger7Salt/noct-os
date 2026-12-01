@@ -206,6 +206,7 @@ async function generate(): Promise<Memo> {
   const raw = await complete({
     temperature: 1.0,
     priority: 'now',
+    label: '今日备忘',
     messages: [
       {
         role: 'system',

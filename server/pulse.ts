@@ -224,6 +224,7 @@ export async function speak(reason: PulseReason): Promise<string | null> {
   const raw = await complete({
     temperature: 1.0,
     priority: 'later',
+    label: '主动消息',
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: '（你主动开口）' },

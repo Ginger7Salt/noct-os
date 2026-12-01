@@ -589,6 +589,7 @@ async function generateNote(s: ReadingState): Promise<void> {
   const raw = await complete({
     temperature: 1.0,
     priority: 'later',
+    label: '共读批注',
     messages: [
       {
         role: 'system',
@@ -646,6 +647,7 @@ async function generateReply(s: ReadingState): Promise<void> {
   const raw = await complete({
     temperature: 1.0,
     priority: 'later',
+    label: '共读回应',
     messages: [
       {
         role: 'system',

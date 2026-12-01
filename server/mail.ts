@@ -254,6 +254,7 @@ export async function generateMail(themeOverride?: string): Promise<Mail> {
   const raw = await complete({
     temperature: 1.0,
     priority: 'later',
+    label: '写信',
     messages: buildMailMessages(s.character, s.mails, { themeOverride, material, note }),
   })
 
@@ -340,6 +341,7 @@ export async function generateMailReply(id: string): Promise<Mail> {
   const raw = await complete({
     temperature: 0.95,
     priority: 'now',
+    label: '回信',
     messages: [
       {
         role: 'system',

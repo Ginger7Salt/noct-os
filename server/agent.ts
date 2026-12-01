@@ -1044,6 +1044,7 @@ export async function ensureDayPlan(now = new Date()): Promise<DayPlan | null> {
       const raw = await complete({
         temperature: attempt === 0 ? 1.1 : 0.8,
         priority: 'later',
+        label: '日程安排',
         messages: [
           {
             role: 'system',

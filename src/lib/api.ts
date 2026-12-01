@@ -154,6 +154,39 @@ export function getActionLog() {
   return get<{ entries: ActionLogEntry[] }>('/api/actions/log')
 }
 
+/** 设置页「调试日志」：闸门最近在干什么（只有标签和耗时，没有正文） */
+export interface LlmDebugEntry {
+  id: number
+  label: string
+  priority: 'now' | 'later'
+  state: 'queued' | 'running' | 'ok' | 'failed' | 'dropped'
+  attempt: number
+  queuedAt: number
+  startedAt?: number
+  endedAt?: number
+  waitedMs?: number
+  tookMs?: number
+  error?: string
+  lastError?: string
+}
+
+export interface LlmDebugSnapshot {
+  at: number
+  queue: {
+    running: { priority: 'now' | 'later'; attempt: number } | null
+    nowWaiting: number
+    laterWaiting: number
+    started: number
+    retried: number
+    dropped: number
+  }
+  entries: LlmDebugEntry[]
+}
+
+export function getLlmDebug() {
+  return get<LlmDebugSnapshot>('/api/debug/llm')
+}
+
 export function summarize(payload: {
   previous?: string
   messages: { role: 'user' | 'assistant'; content: string }[]

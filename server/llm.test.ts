@@ -4,6 +4,7 @@ import {
   LlmCancelledError,
   LlmError,
   complete,
+  llmDebugLog,
   llmQueueStats,
   parseRetryAfterMs,
   setGatewayForTest,
@@ -426,6 +427,47 @@ test('anthropic 扩展思考：thinking 块单独取，正文只留 text 块', a
     const result = await complete(req('怎么了', { apiFormat: 'anthropic', fetchImpl }))
     assert.equal(result.content, '没什么事')
     assert.equal(result.thinking, '先想想她为什么这么问')
+  } finally {
+    restore()
+  }
+})
+
+test('调试日志：成功、失败、丢弃都留痕，且只留标签不留正文', async () => {
+  const restore = setGatewayForTest({ ...FAST, laterRetries: 1, laterBaseDelayMs: 5 })
+  try {
+    let flaky = 0
+    const fetchImpl = (async (_url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { messages: { content: string }[] }
+      const last = body.messages[body.messages.length - 1]!.content
+      if (last === '会失败') return errResponse(400)
+      if (last === '先失败') {
+        flaky += 1
+        return flaky === 1 ? errResponse(500) : okResponse('好')
+      }
+      return okResponse('好')
+    }) as unknown as typeof fetch
+
+    await complete(req('会成功', { fetchImpl, label: '聊天回复' }))
+    await assert.rejects(complete(req('会失败', { fetchImpl, label: '写信' })))
+    await complete(req('先失败', { fetchImpl, label: '记忆抽取' }))
+
+    const log = llmDebugLog()
+    const ok = log.find((e) => e.label === '聊天回复')!
+    assert.equal(ok.state, 'ok')
+    assert.equal(ok.attempt, 1)
+    assert.ok(ok.tookMs !== undefined && ok.tookMs >= 0)
+
+    const failed = log.find((e) => e.label === '写信')!
+    assert.equal(failed.state, 'failed')
+    assert.ok(failed.error)
+
+    const retried = log.find((e) => e.label === '记忆抽取')!
+    assert.equal(retried.state, 'ok')
+    assert.equal(retried.attempt, 2)
+    assert.ok(retried.lastError)
+
+    // 正文不进调试日志
+    assert.ok(!JSON.stringify(log).includes('会成功'))
   } finally {
     restore()
   }

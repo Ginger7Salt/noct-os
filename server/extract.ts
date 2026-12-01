@@ -49,6 +49,7 @@ export async function runExtraction(
       priority: 'later',
       // 一轮对话还没抽完又来一轮，只留最新的：输入本身带着历史，重跑就够覆盖
       coalesceKey: 'extract',
+      label: '记忆抽取',
       messages: [
         { role: 'system', content: buildExtractPrompt(renderCatalog(catalog), worldbook) },
         { role: 'user', content: parts.join('\n\n') },
