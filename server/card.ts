@@ -76,7 +76,7 @@ function normalize(input: Partial<CharacterCard>): CharacterCard {
     avatar: typeof input.avatar === 'string' ? input.avatar : '',
     accent: trim(input.accent, 32),
     createdAt: typeof input.createdAt === 'number' ? input.createdAt : base.createdAt,
-    updatedAt: base.updatedAt,
+    updatedAt: typeof input.updatedAt === 'number' ? input.updatedAt : base.updatedAt,
   }
 }
 
@@ -102,13 +102,14 @@ function migrateFromLegacy(): CharacterCard | null {
 }
 
 function load(): CharacterCard | null {
-  try {
-    if (existsSync(FILE)) {
+  if (existsSync(FILE)) {
+    try {
       const raw = JSON.parse(readFileSync(FILE, 'utf8')) as Partial<CharacterCard>
-      if (raw && typeof raw.description === 'string' && raw.description) return normalize(raw)
+      // 文件存在就以它为准：人设被清空也是用户的明确选择，不能再从 legacy 迁移回来
+      if (raw && typeof raw === 'object') return normalize(raw)
+    } catch {
+      /* 文件损坏时当作没有卡，让前端重新注册 */
     }
-  } catch {
-    /* 文件损坏时当作没有卡，让前端重新注册 */
   }
   const migrated = migrateFromLegacy()
   if (migrated) {
@@ -135,7 +136,9 @@ function persist(next: CharacterCard) {
 export function saveCard(input: Partial<CharacterCard>): CharacterCard {
   const prev = getCard()
   const next = normalize({ ...prev, ...input })
-  next.createdAt = prev?.createdAt ?? Date.now()
+  // 导入的卡自带 createdAt/updatedAt 时保留，否则用首次落盘时间
+  next.createdAt = prev?.createdAt ?? next.createdAt
+  next.updatedAt = Date.now()
   persist(next)
   return next
 }

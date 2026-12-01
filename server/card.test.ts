@@ -117,3 +117,25 @@ test('addEntries：已有条目里内容相同但标记不同，仍按新条目�
   assert.equal(worldbook.addEntries([{ comment: '新标记', keys: [], content: '只卖六样面。' }]), 1)
   assert.equal(worldbook.listEntries().length, 2)
 })
+
+test('saveCard：清空人设后不会被 legacy 迁移复活', async () => {
+  const { card } = await freshModules()
+  card.saveCard({ name: '阿澈', description: '开面馆的' })
+  // 旧位置还留着人设，模拟「清空后重启进程」
+  writeFileSync(
+    join(process.cwd(), 'data', 'mail.json'),
+    JSON.stringify({ character: { name: '阿澈', persona: '开面馆的，话少' } }),
+    'utf8',
+  )
+  card.saveCard({ description: '' })
+  assert.equal(card.getCard()?.description, '')
+})
+
+test('saveCard：updatedAt 每次保存刷新，createdAt 保持不变', async () => {
+  const { card } = await freshModules()
+  const first = card.saveCard({ name: '阿澈', description: '开面馆的' })
+  const second = card.saveCard({ description: '开面馆的，话少' })
+  assert.equal(second.createdAt, first.createdAt)
+  assert.ok(second.updatedAt >= first.updatedAt)
+  assert.equal(second.description, '开面馆的，话少')
+})

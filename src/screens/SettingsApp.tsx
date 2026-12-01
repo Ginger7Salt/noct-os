@@ -3,7 +3,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { Character, Settings } from '../lib/types'
 import { clearAll } from '../lib/storage'
 import { downloadBackup, readBackupFile, restoreBackup, summarizeBackup } from '../lib/backup'
-import { getConfig, saveConfig, testConfig, getMails, saveMailSettings, getPulse, savePulseSettings, pokePulse, getAgent, getMemory, deleteMemoryFact, deleteMemoryLoop, wipeMemory, importCharacterCard, getWorldbook, saveWorldEntry, deleteWorldEntry, getActionLog } from '../lib/api'
+import { getConfig, saveConfig, testConfig, getMails, saveMailSettings, getPulse, savePulseSettings, pokePulse, getAgent, getMemory, deleteMemoryFact, deleteMemoryLoop, wipeMemory, importCharacterCard, getCharacterCard, getWorldbook, saveWorldEntry, deleteWorldEntry, getActionLog } from '../lib/api'
 import type { ActionLogEntry } from '../lib/api'
 import type { AgentSnapshot } from '../lib/api'
 import type { PublicConfig, MailSettings, PulseSettings, MemorySnapshot, WorldEntry } from '../lib/api'
@@ -355,6 +355,14 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
   // ---- 角色卡导入 ----
   const cardInputRef = useRef<HTMLInputElement>(null)
   const [cardStatus, setCardStatus] = useState<Status>(null)
+  // 服务端有卡时，聊天/来信/留言用的是卡里的人设，本机这几个字段只影响设置页显示
+  const [cardActive, setCardActive] = useState(false)
+
+  useEffect(() => {
+    getCharacterCard()
+      .then((res) => setCardActive(Boolean(res.card)))
+      .catch(() => setCardActive(false))
+  }, [])
 
   const backupInputRef = useRef<HTMLInputElement>(null)
   const [backupStatus, setBackupStatus] = useState<Status>(null)
@@ -719,7 +727,9 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
           />
         </label>
         <p className="settings-hint">
-          修改立即生效并保存在本机，聊天、来信都会使用新的人设。
+          {cardActive
+            ? '当前人设由服务端角色卡接管：这里的修改只保存在本机、只影响设置页显示，聊天、来信、留言仍以角色卡为准。要改聊天人设请重新导入角色卡。'
+            : '修改立即生效并保存在本机，聊天、来信都会使用新的人设。'}
         </p>
 
         <label className="field">
