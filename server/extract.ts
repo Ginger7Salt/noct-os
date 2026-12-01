@@ -54,7 +54,7 @@ export async function runExtraction(
         { role: 'user', content: parts.join('\n\n') },
       ],
     })
-    const { ops, loops, shared } = parseExtraction(raw)
+    const { ops, loops, shared } = parseExtraction(raw.content)
     if (ops.length) applyOps(ops, catalog)
     if (loops.length) addLoops(loops.map((l) => ({ text: l.text, ttlHours: l.ttlHours, nudge: l.nudge })))
     // 共同记忆只吃用户原话压缩出来的句子，addShared 内部还会做一次去重

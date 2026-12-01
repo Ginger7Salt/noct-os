@@ -16,6 +16,11 @@ export interface Message {
   turnId?: string
   /** 用户消息专用：这一轮生成失败时的错误文本（有它就显示重试） */
   turnError?: string
+  /**
+   * 助手消息专用：模型的思考过程。推理模型（DeepSeek reasoner、
+   * Anthropic 扩展思考）才会给，普通模型没有这个字段，气泡也就不显示折叠区。
+   */
+  thinking?: string
 }
 
 export interface Character {

@@ -332,7 +332,7 @@ export async function generateDiary(day = nightDayOf(), material?: JournalMateri
   const character = guardGeneration()
   const m = material ?? buildJournalMaterial(day)
   const raw = await complete({ temperature: 0.95, messages: buildDiaryMessages(character, m), priority: 'later' })
-  const { title, body } = parseTitleBody(raw, '深夜')
+  const { title, body } = parseTitleBody(raw.content, '深夜')
   const now = Date.now()
   const entry = addEntry({
     id: uid(),
@@ -355,7 +355,7 @@ export async function generateDream(day = nightDayOf(), material?: JournalMateri
   const character = guardGeneration()
   const m = material ?? buildJournalMaterial(day)
   const raw = await complete({ temperature: 1.1, messages: buildDreamMessages(character, m), priority: 'later' })
-  const { title, body } = parseTitleBody(raw, '梦')
+  const { title, body } = parseTitleBody(raw.content, '梦')
   const now = Date.now()
   const entry = addEntry({
     id: uid(),

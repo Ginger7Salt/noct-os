@@ -480,12 +480,14 @@ async function generateJson<T>(
   for (let attempt = 0; attempt < 2; attempt++) {
     let raw: string
     try {
-      raw = await complete({
-        temperature: 0.9,
-        messages: attempts,
-        priority: 'now',
-        timeoutMs: GEN_TIMEOUT_MS,
-      })
+      raw = (
+        await complete({
+          temperature: 0.9,
+          messages: attempts,
+          priority: 'now',
+          timeoutMs: GEN_TIMEOUT_MS,
+        })
+      ).content
     } catch (error) {
       // 上游超时/取消由网关判定，换成玩家看得懂的话，别再漏出「调用方取消」
       if (error instanceof LlmCancelledError || (error instanceof Error && error.name === 'AbortError')) {

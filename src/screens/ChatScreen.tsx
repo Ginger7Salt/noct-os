@@ -86,6 +86,7 @@ export function ChatScreen({ character, chat, settings, onChange, onActions, onB
       actions?: CharAction[],
       id?: string,
       turnId?: string,
+      thinking?: string,
     ) => {
       const current = chatRef.current
       const next: ChatState = {
@@ -99,6 +100,7 @@ export function ChatScreen({ character, chat, settings, onChange, onActions, onB
             createdAt: createdAt ?? Date.now(),
             ...(actions && actions.length ? { actions } : {}),
             ...(turnId ? { turnId } : {}),
+            ...(thinking ? { thinking } : {}),
           },
         ],
         affection: affection ?? current.affection,
@@ -115,7 +117,14 @@ export function ChatScreen({ character, chat, settings, onChange, onActions, onB
 
   /** 把一轮的正文渲染成气泡：拆句、连发、动作留痕、recall 删气泡 */
   const renderTurn = useCallback(
-    async (turnId: string, content: string, messageId?: string, actions?: CharAction[], affection?: { score: number; mood: string }) => {
+    async (
+      turnId: string,
+      content: string,
+      messageId?: string,
+      actions?: CharAction[],
+      affection?: { score: number; mood: string },
+      thinking?: string,
+    ) => {
       // 台账按服务端 messageId 记：补发那条路手里只有 messageId，没有 turnId
       const key = messageId ?? turnId
       if (renderedReplies.has(key)) return
@@ -155,6 +164,9 @@ export function ChatScreen({ character, chat, settings, onChange, onActions, onB
           undefined,
           last ? landed : undefined,
           last ? messageId : undefined,
+          undefined,
+          // 思考过程挂在最后一条气泡上：折叠区跟着「他这句话」走，而不是每条都重复一遍
+          last ? thinking : undefined,
         )
       }
     },
@@ -242,7 +254,14 @@ export function ChatScreen({ character, chat, settings, onChange, onActions, onB
           if (status.status === 'done') {
             // 正文若已由补发事件取走，App 层会负责渲染它
             if (status.content) {
-              await renderTurn(turnId, status.content, status.messageId, status.actions, status.affection)
+              await renderTurn(
+                turnId,
+                status.content,
+                status.messageId,
+                status.actions,
+                status.affection,
+                status.thinking,
+              )
             }
             return
           }

@@ -518,6 +518,7 @@
 :root[data-theme-style='noct-os'] .field input[type='text'],
 :root[data-theme-style='noct-os'] .field input[type='password'],
 :root[data-theme-style='noct-os'] .field input[type='number'],
+:root[data-theme-style='noct-os'] .field select,
 :root[data-theme-style='noct-os'] .field textarea,
 :root[data-theme-style='noct-os'] .note-title-input,
 :root[data-theme-style='noct-os'] .note-body-input,
@@ -530,6 +531,7 @@
 }
 
 :root[data-theme-style='noct-os'] .field input:focus,
+:root[data-theme-style='noct-os'] .field select:focus,
 :root[data-theme-style='noct-os'] .field textarea:focus,
 :root[data-theme-style='noct-os'] .note-title-input:focus,
 :root[data-theme-style='noct-os'] .note-body-input:focus,

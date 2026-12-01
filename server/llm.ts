@@ -1,4 +1,5 @@
 import { currentConfig } from './settings.ts'
+import type { ApiFormat } from './config.ts'
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
@@ -19,6 +20,7 @@ export interface CompletionOptions {
   /** 覆盖服务端默认配置（仅连接测试使用） */
   baseUrl?: string
   apiKey?: string
+  apiFormat?: ApiFormat
   priority?: LlmPriority
   /**
    * 同钥匙的任务只留最新一个：还在排队就被后来的顶掉，旧的作废。
@@ -29,6 +31,12 @@ export interface CompletionOptions {
   timeoutMs?: number
   /** 测试注入用 */
   fetchImpl?: typeof fetch
+}
+
+/** 一次生成的结果：正文 + 模型自带的思考过程（有才给，没有就是 undefined） */
+export interface LlmResult {
+  content: string
+  thinking?: string
 }
 
 export class LlmError extends Error {
@@ -51,7 +59,7 @@ interface Task {
   id: number
   priority: LlmPriority
   /** 一次真正的 HTTP 尝试，重试由网关重新排期后再调 */
-  work: () => Promise<string>
+  work: () => Promise<LlmResult>
   retriesLeft: number
   attempt: number
   /** 最早可以发起下一次尝试的时间（退避靠它，不靠 sleep） */
@@ -59,7 +67,7 @@ interface Task {
   queuedAt: number
   coalesceKey?: string
   settled: boolean
-  resolve: (value: string) => void
+  resolve: (value: LlmResult) => void
   reject: (err: unknown) => void
   detach: () => void
   /** 闸门自己取消的（页面关了 / 超时），不是调用方主动取消 */
@@ -161,7 +169,7 @@ function classifyError(err: unknown): { retryable: boolean; status: number; mess
   return { retryable: true, status: 502, message }
 }
 
-function settle(task: Task, p: Promise<string>) {
+function settle(task: Task, p: Promise<LlmResult>) {
   if (task.settled) return
   task.settled = true
   task.detach()
@@ -235,9 +243,9 @@ function start(task: Task) {
   stats.started += 1
   task.attempt += 1
   task.work().then(
-    (text) => {
+    (result) => {
       running = null
-      settle(task, Promise.resolve(text))
+      settle(task, Promise.resolve(result))
       pump()
     },
     (err: unknown) => {
@@ -264,7 +272,7 @@ function start(task: Task) {
 }
 
 /** 一次真正的 HTTP 尝试；超时由网关负责，重试排期在 start 里 */
-async function attemptOnce(options: CompletionOptions, fetchImpl: typeof fetch): Promise<string> {
+async function attemptOnce(options: CompletionOptions, fetchImpl: typeof fetch): Promise<LlmResult> {
   const config = currentConfig()
   const baseUrl = (options.baseUrl ?? config.baseUrl).replace(/\/+$/, '')
   const apiKey = options.apiKey ?? config.apiKey
@@ -293,19 +301,20 @@ async function attemptOnce(options: CompletionOptions, fetchImpl: typeof fetch):
   const watchHide = !!doc && options.priority !== 'now'
   if (watchHide) doc.addEventListener('visibilitychange', onHide)
 
+  const apiFormat = options.apiFormat ?? config.apiFormat
+  const model = options.model || config.model
+  const temperature = options.temperature ?? 0.9
+  const request =
+    apiFormat === 'anthropic'
+      ? anthropicRequest(baseUrl, apiKey, model, temperature, options.messages)
+      : openaiRequest(baseUrl, apiKey, model, temperature, options.messages)
+
   let res: Response
   try {
-    res = await fetchImpl(`${baseUrl}/chat/completions`, {
+    res = await fetchImpl(request.url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: options.model || config.model,
-        temperature: options.temperature ?? 0.9,
-        messages: options.messages,
-      }),
+      headers: request.headers,
+      body: JSON.stringify(request.body),
       signal: ctrl.signal,
     })
   } catch (err) {
@@ -329,20 +338,100 @@ async function attemptOnce(options: CompletionOptions, fetchImpl: typeof fetch):
     throw err
   }
 
-  const data = (await res.json()) as {
-    choices?: { message?: { content?: string } }[]
-  }
-  const content = data.choices?.[0]?.message?.content?.trim()
+  const data = (await res.json()) as unknown
+  const result = apiFormat === 'anthropic' ? readAnthropicText(data) : readOpenAiText(data)
+  const content = result.content.trim()
   if (!content) throw new LlmError('模型返回为空')
-  return content
+  const thinking = result.thinking?.trim()
+  return thinking ? { content, thinking } : { content }
+}
+
+function openaiRequest(
+  baseUrl: string,
+  apiKey: string,
+  model: string,
+  temperature: number,
+  messages: ChatMessage[],
+) {
+  return {
+    url: `${baseUrl}/chat/completions`,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: { model, temperature, messages },
+  }
+}
+
+/** Anthropic 的 system 是顶层字段，messages 里只放 user / assistant */
+function anthropicRequest(
+  baseUrl: string,
+  apiKey: string,
+  model: string,
+  temperature: number,
+  messages: ChatMessage[],
+) {
+  const system = messages
+    .filter((m) => m.role === 'system')
+    .map((m) => m.content)
+    .join('\n\n')
+  const turns = messages
+    .filter((m) => m.role !== 'system')
+    .map((m) => ({ role: m.role, content: m.content }))
+  return {
+    url: `${baseUrl}/messages`,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+    },
+    body: {
+      model,
+      // Anthropic 必填；不开放给调用方，给个够长的默认值
+      max_tokens: 4096,
+      temperature,
+      ...(system ? { system } : {}),
+      messages: turns,
+    },
+  }
 }
 
 /**
- * 调用 OpenAI 兼容的 /chat/completions，返回纯文本。
+ * OpenAI 兼容格式。DeepSeek 的推理模型把思考过程放在 message.reasoning_content，
+ * 正文仍在 content —— 两者分开取，思考过程永远不会混进正文。
+ */
+function readOpenAiText(data: unknown): LlmResult {
+  const d = data as {
+    choices?: { message?: { content?: string; reasoning_content?: string } }[]
+  }
+  const message = d.choices?.[0]?.message
+  const content = message?.content ?? ''
+  const thinking = typeof message?.reasoning_content === 'string' ? message.reasoning_content : ''
+  return thinking ? { content, thinking } : { content }
+}
+
+/** Anthropic 格式：正文是 text 块，扩展思考是 thinking 块 */
+function readAnthropicText(data: unknown): LlmResult {
+  const d = data as { content?: { type?: string; text?: string; thinking?: string }[] }
+  const blocks = d.content ?? []
+  const content = blocks
+    .filter((b) => b.type === 'text' && typeof b.text === 'string')
+    .map((b) => b.text)
+    .join('')
+  const thinking = blocks
+    .filter((b) => b.type === 'thinking' && typeof b.thinking === 'string')
+    .map((b) => b.thinking)
+    .join('\n\n')
+  return thinking ? { content, thinking } : { content }
+}
+
+/**
+ * 调用上游对话接口，返回纯文本。默认 OpenAI 兼容的 /chat/completions
+ * （DeepSeek 等兼容站同样适用）；apiFormat = 'anthropic' 时走 /messages。
  * 所有调用都从这道闸门过：同一时刻最多一个请求在飞，前台插队、后台让路，
  * 429 / 5xx / 网络抖动在这里做短重试，耗尽后再抛给调用方按自己的节奏兜底。
  */
-export function complete(options: CompletionOptions): Promise<string> {
+export function complete(options: CompletionOptions): Promise<LlmResult> {
   const priority: LlmPriority = options.priority ?? 'later'
   const fetchImpl = options.fetchImpl ?? fetch
 
@@ -355,7 +444,7 @@ export function complete(options: CompletionOptions): Promise<string> {
     return Promise.reject(new LlmCancelledError('已取消'))
   }
 
-  return new Promise<string>((resolve, reject) => {
+  return new Promise<LlmResult>((resolve, reject) => {
     // 合并：同钥匙的活儿还在排队，就让新的顶掉旧的，并把退避节奏带过来，
     // 免得高频触发把闸门冲成筛子
     let carriedDelay = 0
@@ -400,15 +489,17 @@ export function testConnection(input: {
   baseUrl: string
   apiKey: string
   model: string
+  apiFormat?: ApiFormat
 }): Promise<string> {
   if (!input.apiKey) return Promise.reject(new LlmError('还没有填写 API key', 400))
   return complete({
     baseUrl: input.baseUrl,
     apiKey: input.apiKey,
     model: input.model,
+    apiFormat: input.apiFormat,
     priority: 'now',
     timeoutMs: 15_000,
     temperature: 0,
     messages: [{ role: 'user', content: '回复"连接成功"四个字' }],
-  })
+  }).then((result) => result.content)
 }

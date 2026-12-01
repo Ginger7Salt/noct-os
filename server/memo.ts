@@ -223,7 +223,7 @@ async function generate(): Promise<Memo> {
       { role: 'user' as const, content: `今天这句话的主题：${theme}` },
     ],
   })
-  const body = raw
+  const body = raw.content
     .trim()
     .replace(/^["「『]+|["」』]+$/g, '')
     .slice(0, 120)

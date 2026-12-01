@@ -605,7 +605,7 @@ async function generateNote(s: ReadingState): Promise<void> {
       { role: 'user', content: windowText(s, s.charPos) },
     ],
   })
-  const text = tidy(raw)
+  const text = tidy(raw.content)
   if (!text) return
   const { chapterIndex: ci, paraIndex } = locate(book, s.charPos)
   s.notes.push({
@@ -663,7 +663,7 @@ async function generateReply(s: ReadingState): Promise<void> {
       },
     ],
   })
-  const text = tidy(raw)
+  const text = tidy(raw.content)
   if (!text) return
   pending.onReply(text)
   console.log(`[reading] 他回复了批注：${text}`)

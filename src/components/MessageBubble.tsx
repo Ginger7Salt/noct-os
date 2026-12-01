@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Message } from '../lib/types'
 import { formatBubbleTime } from '../lib/useClock'
 import { ActionCard } from './ActionCard'
@@ -16,9 +17,28 @@ export function MessageBubble({ message, read }: Props) {
   const mine = message.role === 'user'
   const time = formatBubbleTime(message.createdAt)
   const unread = mine && read === false
+  // 推理模型才有思考过程；普通模型没有这个字段，折叠区整个不出现
+  const [thinkingOpen, setThinkingOpen] = useState(false)
+  const thinking = !mine && message.thinking?.trim() ? message.thinking.trim() : ''
   return (
     <div className={`bubble-row ${mine ? 'mine' : 'theirs'}`}>
       <div className="bubble-wrap">
+        {thinking ? (
+          <div className={`thinking${thinkingOpen ? ' thinking-open' : ''}`}>
+            <button
+              type="button"
+              className="thinking-toggle"
+              aria-expanded={thinkingOpen}
+              onClick={() => setThinkingOpen((v) => !v)}
+            >
+              <span className="thinking-caret" aria-hidden="true">
+                ▸
+              </span>
+              思考过程
+            </button>
+            {thinkingOpen ? <div className="thinking-body">{thinking}</div> : null}
+          </div>
+        ) : null}
         <div className={`bubble ${mine ? 'bubble-mine' : 'bubble-theirs'}`}>
           {stripActions(message.content)}
         </div>

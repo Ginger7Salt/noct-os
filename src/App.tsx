@@ -447,6 +447,7 @@ export default function App() {
                       content: bubbles[i],
                       createdAt: r.createdAt,
                       ...(last && actions ? { actions } : {}),
+                      ...(last && r.thinking ? { thinking: r.thinking } : {}),
                     },
                   ],
                   lastActiveAt: Date.now(),

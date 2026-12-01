@@ -273,7 +273,7 @@ export async function quizStart(): Promise<QuizStartResult> {
   let pack: QuizQuestion[]
   try {
     const raw = await complete({ temperature: 1.0, messages: buildPackMessages(character, factsBlock), priority: 'now' })
-    pack = parseQuestionPack(raw)
+    pack = parseQuestionPack(raw.content)
   } catch (e) {
     return { ok: false, error: `出题失败：${e instanceof Error ? e.message : String(e)}` }
   }
@@ -289,7 +289,7 @@ export async function quizStart(): Promise<QuizStartResult> {
   let kept = shuffled
   try {
     const raw = await complete({ temperature: 0.2, messages: buildBlindMessages(character, shuffled, factsBlock), priority: 'now' })
-    const answers = parseBlindAnswers(raw)
+    const answers = parseBlindAnswers(raw.content)
     const passed = shuffled.filter((q, i) => answers.get(i + 1) === q.correct)
     if (passed.length >= MIN_QUESTIONS) kept = passed
   } catch {
@@ -409,7 +409,7 @@ async function deliverComment(now = Date.now()): Promise<boolean> {
   try {
     const character = guardGeneration()
     const raw = await complete({ temperature: 1.0, messages: buildCommentMessages(character, g), priority: 'later' })
-    const text = raw.trim().slice(0, MAX_COMMENT)
+    const text = raw.content.trim().slice(0, MAX_COMMENT)
     if (!text) throw new Error('空评论')
     g.comment = text
     g.status = 'done'

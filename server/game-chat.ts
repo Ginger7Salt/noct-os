@@ -116,7 +116,7 @@ async function generateComment(request: GameCommentRequest): Promise<void> {
     // 不在这里加本地超时：吐槽走后台队列，排队时间也算进超时的话，
     // 前台一忙就必然误杀。超时和重试交给 llm 网关（later 90s + 3 次重试）。
     const raw = await complete({ temperature: 0.9, messages, priority: 'later' })
-    const text = cleanReply(raw.split('<<<ACTIONS>>>', 1)[0])
+    const text = cleanReply(raw.content.split('<<<ACTIONS>>>', 1)[0])
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 120)

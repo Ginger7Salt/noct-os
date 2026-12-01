@@ -128,6 +128,11 @@ export interface PendingMessage {
    * 并带上 applied；客户端侧的（memo_write/calendar_add）等她收到消息时由前端落。
    */
   actions?: CharAction[]
+  /**
+   * 模型的思考过程（DeepSeek 的 reasoning_content / Anthropic 的 thinking 块）。
+   * 只给前端折叠展示用，绝不进通知正文、不进记忆抽取 —— 那是「想」不是「说」。
+   */
+  thinking?: string
 }
 
 /**
@@ -170,6 +175,8 @@ export interface TurnState {
    * 提示词要让她知道「刚醒」，别装作一直在线秒回。
    */
   wokeAt?: number
+  /** 这一轮的思考过程，随回复一起交给前端折叠展示 */
+  thinking?: string
 }
 
 export interface AgentState {
@@ -1060,7 +1067,7 @@ export async function ensureDayPlan(now = new Date()): Promise<DayPlan | null> {
           { role: 'user', content: `今天是${weekday}，安排你的一天。` },
         ],
       })
-      const plan = parsePlanJson(raw, now)
+      const plan = parsePlanJson(raw.content, now)
       if (plan) {
         s.dayPlan = plan
         persist()
@@ -1224,6 +1231,8 @@ export function queueReply(
     persist?: boolean;
     /** 她什么时候「收到」这条回复；默认立刻。延迟回复靠它压着 */
     deliverAt?: number;
+    /** 模型的思考过程，只给前端折叠展示 */
+    thinking?: string;
   } = {},
 ): PendingMessage {
   const s = getState()
@@ -1237,6 +1246,7 @@ export function queueReply(
     kind: 'reply',
     ...(opts.messageId ? { messageId: opts.messageId } : {}),
     ...(opts.actions && opts.actions.length ? { actions: opts.actions } : {}),
+    ...(opts.thinking ? { thinking: opts.thinking } : {}),
   }
   s.pending = [...s.pending, msg].slice(-20)
   s.lastRead = false
@@ -1445,13 +1455,14 @@ export function claimTurn(id: string): TurnState | undefined {
 }
 
 /** 生成成功：正文已入队，payload 落盘即丢，只留回执需要的元信息 */
-export function finishTurn(id: string, messageId: string, deliverAt: number): void {
+export function finishTurn(id: string, messageId: string, deliverAt: number, thinking?: string): void {
   const t = getState().turns.find((x) => x.id === id)
   if (!t) return
   t.status = 'done'
   t.payload = null
   t.messageId = messageId
   t.deliverAt = deliverAt
+  if (thinking) t.thinking = thinking
   t.finishedAt = Date.now()
   persist()
   broadcast('turn', { turnId: id, status: t.status })

@@ -89,6 +89,8 @@ export interface UndeliveredReply {
   content: string
   createdAt: number
   actions?: CharAction[]
+  /** 模型的思考过程（推理模型才有），只给折叠展示用 */
+  thinking?: string
   /** 这条回复属于哪一轮；前端据此判断该轮是否还在生成中 */
   turnId?: string
 }
@@ -118,6 +120,8 @@ export interface TurnStatus {
   /** done 时才有：服务端给这条回复发的 id，客户端拿它当气泡 id */
   messageId?: string
   actions?: CharAction[]
+  /** 模型的思考过程（推理模型才有），只给折叠展示用 */
+  thinking?: string
   affection?: { score: number; mood: string }
   /** error 时才有 */
   error?: string
@@ -159,9 +163,12 @@ export function summarize(payload: {
 }
 
 /** 服务端接口配置（key 只回传脱敏提示，不会回到浏览器） */
+export type ApiFormat = 'openai' | 'anthropic'
+
 export interface PublicConfig {
   baseUrl: string
   model: string
+  apiFormat: ApiFormat
   hasKey: boolean
   apiKeyMasked: string
   /** 兜底轮询间隔（毫秒），0 = 不轮询，只靠 SSE */
@@ -172,6 +179,7 @@ export interface ConfigPatch {
   baseUrl?: string
   apiKey?: string
   model?: string
+  apiFormat?: ApiFormat
 }
 
 export function getConfig() {

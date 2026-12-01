@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { extname, join as joinPath, normalize, resolve, sep } from 'node:path'
-import { config } from './config.ts'
+import { config, readApiFormat } from './config.ts'
 import { broadcast, subscribeEvents } from './notify.ts'
 import type { EventPayload } from './notify.ts'
 import { testConnection, LlmError } from './llm.ts'
@@ -229,6 +229,7 @@ function handleTurnStatus(res: ServerResponse, id: string) {
     content: reply?.content ?? '',
     messageId: turn.messageId,
     actions: reply?.actions ?? [],
+    ...(reply?.thinking ? { thinking: reply.thinking } : {}),
     affection: agentSnapshot().affection,
   })
 }
@@ -265,6 +266,7 @@ function handleChatReplies(res: ServerResponse) {
     messageId: m.messageId ?? m.id,
     createdAt: m.createdAt,
     actions: m.actions ?? [],
+    ...(m.thinking ? { thinking: m.thinking } : {}),
   }))
   json(res, 200, { replies })
 }
@@ -289,11 +291,15 @@ interface ConfigPayload {
   baseUrl?: string
   apiKey?: string
   model?: string
+  apiFormat?: string
 }
 
 async function handleSaveConfig(req: IncomingMessage, res: ServerResponse) {
   const payload = parse<ConfigPayload>(await readBody(req))
-  saveRuntime(payload)
+  saveRuntime({
+    ...payload,
+    apiFormat: payload.apiFormat ? readApiFormat(payload.apiFormat) : undefined,
+  })
   json(res, 200, publicConfig())
 }
 
@@ -317,6 +323,7 @@ async function handleTestConfig(req: IncomingMessage, res: ServerResponse) {
     baseUrl: requestedBaseUrl,
     apiKey: apiKey || current.apiKey,
     model: payload.model?.trim() || current.model,
+    apiFormat: payload.apiFormat ? readApiFormat(payload.apiFormat) : current.apiFormat,
   })
   json(res, 200, { ok: true, reply })
 }

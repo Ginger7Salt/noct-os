@@ -35,6 +35,8 @@ export const config = {
   baseUrl: (process.env.LLM_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, ''),
   apiKey: process.env.LLM_API_KEY ?? '',
   defaultModel: process.env.LLM_MODEL ?? 'gpt-4o-mini',
+  /** 接口协议：openai = /chat/completions（含 DeepSeek 等兼容站）；anthropic = /messages */
+  apiFormat: readApiFormat(process.env.LLM_API_FORMAT),
   /** 记忆抽取用的便宜模型；留空则用主模型 */
   extractModel: process.env.EXTRACT_MODEL ?? '',
   /** embedding 模型（HybridRetriever 预留）；留空表示不启用 */
@@ -56,6 +58,13 @@ export const config = {
   serveStatic: readFlag(process.env.SERVE_STATIC, true),
   /** 前端构建产物目录，相对后端启动目录 */
   staticDir: resolve(process.cwd(), process.env.STATIC_DIR ?? 'dist'),
+}
+
+export type ApiFormat = 'openai' | 'anthropic'
+
+/** 接口协议：只认 anthropic，其余（含空）一律按 openai 兼容处理 */
+export function readApiFormat(raw: string | undefined): ApiFormat {
+  return raw?.trim().toLowerCase() === 'anthropic' ? 'anthropic' : 'openai'
 }
 
 /** 布尔开关：空 → 默认值；0/false/off/no → 关；其余 → 开 */

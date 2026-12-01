@@ -63,12 +63,13 @@ async function generate(turnId: string, payload: ChatPayload, wokeAt?: number): 
   // 睡着时收到的消息，现在才轮到回：告诉她这是刚醒看到的，
   // 别用「一直在」的口吻把半夜那几条当成秒回
   if (wokeAt !== undefined && Date.now() >= wokeAt) payload.wokeAt = wokeAt
-  const raw = await complete({
+  const result = await complete({
     model: payload.model,
     temperature: payload.temperature,
     messages: toChatMessages(payload),
     priority: 'now',
   })
+  const raw = result.content
   // 先剥动作块，再洗正文：cleanReply 末尾有截断，顺序反了会把动作切一半；
   // 更要紧的是别让 "memo_write|..." 这种格式串流进人设记忆和事实抽取里。
   const lastUser = [...payload.messages].reverse().find((m) => m.role === 'user')
@@ -147,8 +148,13 @@ async function generate(turnId: string, payload: ChatPayload, wokeAt?: number): 
   recordSentMessage(messageId, content)
   // 先入队、再收尾轮次：轮次说「正文在队列里」的时候，队列里必须真有它。
   // 顺序反过来的话，中间崩一下就变成「他说完了但正文不存在」。
-  const msg = queueReply(content, { messageId, actions: replyActions, persist: false })
-  finishTurn(turnId, messageId, msg.deliverAt)
+  const msg = queueReply(content, {
+    messageId,
+    actions: replyActions,
+    thinking: result.thinking,
+    persist: false,
+  })
+  finishTurn(turnId, messageId, msg.deliverAt, result.thinking)
   void pushPending(msg)
 }
 

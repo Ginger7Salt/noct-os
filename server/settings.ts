@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { config } from './config.ts'
+import { config, readApiFormat, type ApiFormat } from './config.ts'
 import { writePrivate } from './persist.ts'
 
 /**
@@ -11,6 +11,8 @@ export interface RuntimeConfig {
   baseUrl: string
   apiKey: string
   model: string
+  /** 接口协议：openai 兼容（含 DeepSeek）/ anthropic */
+  apiFormat: ApiFormat
 }
 
 const FILE = resolve(process.cwd(), 'data', 'settings.json')
@@ -33,6 +35,7 @@ export function currentConfig(): RuntimeConfig {
       baseUrl: saved.baseUrl || config.baseUrl,
       apiKey: saved.apiKey || config.apiKey,
       model: saved.model || config.defaultModel,
+      apiFormat: saved.apiFormat ? readApiFormat(saved.apiFormat) : config.apiFormat,
     }
   }
   return cached
@@ -50,6 +53,7 @@ export function saveRuntime(patch: Partial<RuntimeConfig>): RuntimeConfig {
     baseUrl: patch.baseUrl?.trim() || cur.baseUrl,
     apiKey: patch.apiKey?.trim() || cur.apiKey,
     model: patch.model?.trim() || cur.model,
+    apiFormat: patch.apiFormat ? readApiFormat(patch.apiFormat) : cur.apiFormat,
   }
   // 兜底：patch 里显式给了空 key 时，保留磁盘上已有的 key（cached 可能已被清空）
   if (!patch.apiKey?.trim()) {
@@ -71,6 +75,7 @@ export function publicConfig() {
   return {
     baseUrl: c.baseUrl,
     model: c.model,
+    apiFormat: c.apiFormat,
     hasKey: Boolean(key),
     apiKeyMasked: masked,
     /** 前端兜底轮询间隔（毫秒），0 = 不轮询，只靠 SSE */

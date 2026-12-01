@@ -6,7 +6,7 @@ import { downloadBackup, readBackupFile, restoreBackup, summarizeBackup } from '
 import { getConfig, saveConfig, testConfig, getMails, saveMailSettings, getPulse, savePulseSettings, pokePulse, getAgent, getMemory, deleteMemoryFact, deleteMemoryLoop, wipeMemory, importCharacterCard, getCharacterCard, getWorldbook, saveWorldEntry, deleteWorldEntry, getActionLog } from '../lib/api'
 import type { ActionLogEntry } from '../lib/api'
 import type { AgentSnapshot } from '../lib/api'
-import type { PublicConfig, MailSettings, PulseSettings, MemorySnapshot, WorldEntry } from '../lib/api'
+import type { PublicConfig, MailSettings, PulseSettings, MemorySnapshot, WorldEntry, ApiFormat } from '../lib/api'
 import { enablePush, disablePush, notificationPermission, pushSupported } from '../lib/push'
 import { AppBackButton } from '../components/AppBackButton'
 
@@ -268,6 +268,7 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
   const [baseUrl, setBaseUrl] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [model, setModel] = useState('')
+  const [apiFormat, setApiFormat] = useState<ApiFormat>('openai')
   const [status, setStatus] = useState<Status>(null)
 
   const [mailSettings, setMailSettings] = useState<MailSettings | null>(null)
@@ -505,6 +506,7 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
       setServerConfig(cfg)
       setBaseUrl(cfg.baseUrl)
       setModel(cfg.model)
+      setApiFormat(cfg.apiFormat ?? 'openai')
     } catch (e) {
       setStatus({ kind: 'err', text: `读取服务端配置失败：${e instanceof Error ? e.message : '未知错误'}` })
     }
@@ -592,6 +594,7 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
     baseUrl: baseUrl.trim(),
     apiKey: apiKey.trim(),
     model: model.trim(),
+    apiFormat,
   })
 
   const onTest = async () => {
@@ -775,11 +778,21 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
       <div className="settings-group" hidden={activePage !== 'conversation'}>
         <p className="settings-group-title">模型连接</p>
         <label className="field">
+          <span>接口格式</span>
+          <select value={apiFormat} onChange={(e) => setApiFormat(e.target.value as ApiFormat)}>
+            <option value="openai">OpenAI 兼容（含 DeepSeek）</option>
+            <option value="anthropic">Anthropic</option>
+          </select>
+        </label>
+
+        <label className="field">
           <span>API URL</span>
           <input
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
-            placeholder="https://api.openai.com/v1"
+            placeholder={
+              apiFormat === 'anthropic' ? 'https://api.anthropic.com/v1' : 'https://api.openai.com/v1'
+            }
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
@@ -809,7 +822,7 @@ export function SettingsApp({ character, onCharacterChange, togetherSince, onTog
           <input
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            placeholder="gpt-4o-mini"
+            placeholder={apiFormat === 'anthropic' ? 'claude-sonnet-4-5' : 'gpt-4o-mini'}
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}

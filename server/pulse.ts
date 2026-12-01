@@ -231,7 +231,7 @@ export async function speak(reason: PulseReason): Promise<string | null> {
   })
   // 主动消息最多一条动作，比聊天里更紧；种子用理由+时间，保证重试幂等
   const gateSeed = `pulse|${reason.kind}|${now.getTime()}`
-  const parsed = parseActions(raw, {
+  const parsed = parseActions(raw.content, {
     seed: gateSeed,
     budget: Math.min(1, actionsBudgetLeft()),
   })
@@ -245,7 +245,7 @@ export async function speak(reason: PulseReason): Promise<string | null> {
     actions = []
   }
   // 观测旁路：吐了动作块却一条没落地（解析拒绝/反重复/预算为 0），闸门另有 action.gated
-  if (raw.includes(ACTIONS_MARKER) && !actions.length && !gated) {
+  if (raw.content.includes(ACTIONS_MARKER) && !actions.length && !gated) {
     appendEvent('action.dropped', { rejected: parsed.rejected })
   }
   // 「他自己的事」限流，和聊天同一条规矩：主动消息也不能把日历刷满

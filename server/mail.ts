@@ -257,11 +257,11 @@ export async function generateMail(themeOverride?: string): Promise<Mail> {
     messages: buildMailMessages(s.character, s.mails, { themeOverride, material, note }),
   })
 
-  const nl = raw.indexOf('\n')
-  const firstLine = (nl === -1 ? raw : raw.slice(0, nl))
+  const nl = raw.content.indexOf('\n')
+  const firstLine = (nl === -1 ? raw.content : raw.content.slice(0, nl))
     .replace(/^[《【[#*\s]+|[》】\]*\s]+$/g, '')
     .trim()
-  const body = (nl === -1 ? '' : raw.slice(nl + 1)).trim() || raw
+  const body = (nl === -1 ? '' : raw.content.slice(nl + 1)).trim() || raw.content
 
   const mail: Mail = {
     id: uid(),
@@ -352,7 +352,7 @@ export async function generateMailReply(id: string): Promise<Mail> {
       { role: 'user', content: thread },
     ],
   })
-  mail.replies = [...(mail.replies ?? []), { author: 'char', text: raw.trim().slice(0, 1200), createdAt: Date.now() }]
+  mail.replies = [...(mail.replies ?? []), { author: 'char', text: raw.content.trim().slice(0, 1200), createdAt: Date.now() }]
   persist()
   void pushMailNotice({
     title: s.character?.name ?? 'TA',
