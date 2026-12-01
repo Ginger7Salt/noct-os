@@ -227,7 +227,13 @@ export interface AgentState {
   pushSubs: PushSubscriptionJson[]
   /** 上次事实抽取的时间 */
   lastExtractedAt: number
-  /** 距上次抽取累计的新用户消息数 */
+  /**
+   * 距上次抽取累计的对话轮次。
+   *
+   * 「轮」= 一次生成所覆盖的往返，不是收到的消息条数：她连发五条被合并成
+   * 一次回复，那也只算一轮。计数点在生成之后（noteExchange），不在收到
+   * 消息那一刻 —— 否则打字快的人会把阈值刷爆，抽取窗口里却只有同一段话。
+   */
   pendingExtract: number
 }
 
@@ -594,16 +600,28 @@ export function upcomingCharEvents(now = Date.now(), days = 1) {
 }
 
 /**
- * 收到她的新消息（202 落盘那一刻就记，不等生成）：活跃时间、情绪、抽取计数。
+ * 收到她的新消息（202 落盘那一刻就记，不等生成）：活跃时间、情绪。
  * lastRead=true 表示「她把他上一条读掉了」——和今天同步聊天的时序一致。
+ *
+ * 这里不记抽取计数：收到消息 ≠ 聊了一轮。她连发几条会被合并成一次生成，
+ * 计数得等那一次生成真的落地了再记（noteExchange）。
  */
 export function observeIncoming(content: string, at = Date.now()) {
   const s = getState()
   s.lastUserAt = at
   s.lastSeenAt = Math.max(s.lastSeenAt, at)
   s.lastRead = true
-  s.pendingExtract += 1
   feelMessage(content)
+  persist()
+}
+
+/**
+ * 一次对话往返真的发生了（回复已生成、已入队）才记一笔。
+ * 主动开场的轮次不记 —— 那是他单方面说话，不算「你们聊了一轮」。
+ */
+export function noteExchange() {
+  const s = getState()
+  s.pendingExtract += 1
   persist()
 }
 

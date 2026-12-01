@@ -40,6 +40,7 @@ import {
   newMessageId,
   noteActionsLanded,
   noteCalendarAddLanded,
+  noteExchange,
   observeRecent,
   queueReply,
   recentActionKinds,
@@ -132,9 +133,11 @@ async function generate(turnId: string, payload: ChatPayload, wokeAt?: number): 
   // 他这轮真把刚想起的旧事说出口了，就给那条记忆续个命（旁路，静默失败）
   noteHits(content)
   // 攒够新消息就后台更新事实库；只喂用户亲手输入的消息，
-  // AI 的话和主动开场的合成消息都不进抽取
-  if (extractionDue() && !payload.proactive) {
-    void runExtraction(exchange)
+  // AI 的话和主动开场的合成消息都不进抽取。
+  // 计数在生成之后记：她连发几条只换来这一次回复，那也只算一轮。
+  if (!payload.proactive) {
+    noteExchange()
+    if (extractionDue()) void runExtraction(exchange)
   }
   // 服务端给这条回复发一个 id：客户端拿它当气泡 id，recall 动作拿它当句柄。
   // 没有 id 的话，「收回一条消息」永远找不到目标 —— 账本得从源头建。
